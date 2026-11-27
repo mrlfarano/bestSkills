@@ -14,7 +14,7 @@ Build a static HTML prototype of the UI the user asked for. It's for looking at 
 Use these sources, highest priority first:
 
 1. **The request itself:** layout, tone, palette, density, references, anything the user said about the look.
-2. **Project design sources, if they exist:** `docs/DESIGN.md`, and the global styles/tokens file named in the **Project config** section of `CLAUDE.md` (colors, fonts, radii). Use them so the prototype looks like the real app.
+2. **Project design sources, if they exist:** `docs/DESIGN.md`, and the global styles/tokens file named in the **Project config** section of the project instruction file (`AGENTS.md`, or `CLAUDE.md` if that is what this repo uses) (colors, fonts, radii). Use them so the prototype looks like the real app.
 3. **Domain:** Project config → *Domain* and *Roles*, plus `docs/PRD.md`. Make the fake data realistic for that domain: real-looking names, entities, dates, amounts and statuses. Role-dependent UI follows the roles listed there.
 
 If the request doesn't say which screen or flow it wants, ask one short question. Missing style directions are not a reason to ask: fall back to the project tokens, and if there are none, use a clean, neutral, dense app UI.

@@ -1,5 +1,5 @@
 <!--
-Paste everything below this comment into your project's CLAUDE.md (create one with /init if you don't have it).
+Paste everything below this comment into your project's AGENTS.md, or CLAUDE.md if that is the instruction file this repo uses (create one with /init if you don't have it).
 Replace the {{…}} parts. The skills in this pack rely on these four sections.
 -->
 

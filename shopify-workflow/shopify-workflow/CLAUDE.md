@@ -1,6 +1,8 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file is the project instruction template. On harnesses that load `AGENTS.md` first, copy the sections below into `AGENTS.md` or add a one-line `AGENTS.md` that says "Follow `CLAUDE.md`".
+
+This file provides guidance to the agent when working with code in this repository.
 
 <!--
 TEMPLATE. Fill in every <placeholder> and delete these comments.

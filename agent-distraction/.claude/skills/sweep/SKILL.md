@@ -1,15 +1,13 @@
 ---
 name: sweep
-description: Find outdated guidance that could mislead Claude in this repo (code TODOs, plans and ticket statuses, CLAUDE.md, .claude/rules, auto-memory), have a fresh subagent verify every item against the code and git history, then propose what to archive, update or cut and wait for approval before changing anything.
-disable-model-invocation: true
-argument-hint: "[optional scope: todos | specs | claude-md | rules | memory]"
+description: Find outdated guidance that could mislead the agent in this repo (code TODOs, plans and ticket statuses, CLAUDE.md, .claude/rules, auto-memory), have a fresh subagent verify every item against the code and git history, then propose what to archive, update or cut and wait for approval before changing anything. Optional scope: todos, specs, instructions, rules, or memory. If none was named, sweep all of them.
 ---
 
 # /sweep: clear out outdated guidance
 
 Notes that no longer match the app mislead you on later tasks. This skill finds them, **proves** they're outdated with a separate, fresh subagent, and proposes fixes. It changes nothing until the user approves.
 
-Scope: if arguments were given (`$ARGUMENTS`), sweep only those sources. Otherwise sweep all of them.
+Scope: if the user named sources (todos, specs, instructions, rules, memory), sweep only those. Otherwise sweep all of them.
 
 ## Ground rules
 
@@ -46,11 +44,11 @@ Also note any references that point at files or symbols, so the verifier can che
 
 ## Phase 2: verify (fresh subagents)
 
-Launch the `sweep-verifier` agent (`subagent_type: "sweep-verifier"`). If that type isn't available yet (new agent files load at session start), use `general-purpose` and paste the body of `.claude/agents/sweep-verifier.md` at the top of the prompt. Never use a fork: the point is a fresh start without your context.
+Launch a fresh general subagent. Paste the body of `.claude/agents/sweep-verifier.md` at the top of the prompt (that file is the specialist brief). Never resume an earlier agent and never hand it your suspicions: the point is a fresh start without your context.
 
 - Split the candidates into at most 3 batches by source (for example: TODOs + rules; specs and ticket statuses; CLAUDE.md + memory) and launch them in one message so they run in parallel. A small sweep can use one.
 - Each prompt contains only: the claim IDs, `file:line`, exact quotes, the neutral questions, and for tickets "Determine this ticket's real status". **Don't include your suspicions or reasons**, so the verifier isn't anchored on them.
-- Wait for all results. Don't redo their checks yourself. If a result is unclear or lacks evidence, treat that item as UNPROVEN (or send a follow-up to the same agent with SendMessage asking for the evidence).
+- Wait for all results. Don't redo their checks yourself. If a result is unclear or lacks evidence, treat that item as UNPROVEN. A follow-up, if you send one, goes to a fresh subagent and includes the claim plus the missing question, not your theory about it.
 
 ## Phase 3: propose (then stop)
 

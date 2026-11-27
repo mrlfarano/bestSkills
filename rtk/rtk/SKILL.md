@@ -1,13 +1,13 @@
 ---
 name: rtk
-description: Route shell commands through rtk to cut output tokens.
-version: 0.1.0
-author: autometa, Hermes Agent
+description: Route shell commands through rtk to cut output tokens. Any harness can just prefix commands with `rtk` without a plugin (optional Hermes plugin path below).
 license: MIT
-platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [rtk, cli, shell, tokens, output-filtering]
+  version: 0.1.0
+  author: autometa, Hermes Agent
+  platforms: [linux, macos, windows]
 ---
 
 # rtk Skill

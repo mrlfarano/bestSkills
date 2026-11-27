@@ -22,7 +22,7 @@ Role briefs live next to this file and are the subagents' instructions: [builder
 
 The agent that built a change made every decision in it, so it ends up agreeing with itself. The checks have to come from somewhere else.
 
-- A **new Agent call per role per round**, never `SendMessage` to an earlier one. A reviewer that saw the last round, or the builder's summary, grades the builder's story instead of the code.
+- A **new subagent call per role per round**, never resume the earlier agent; start a fresh one. A reviewer that saw the last round, or the builder's summary, grades the builder's story instead of the code.
 - Checkers get the feature, the eval and the code. **Never** pass them the builder's summary, your hypotheses, or "the builder says X is fixed". The verifier gets earlier findings only as IDs to re-check after its own pass; the reviewer gets them only as a list not to report again.
 - The builder gets the fix list, not the checkers' full reports, so it fixes what was found rather than arguing with it.
 
@@ -60,7 +60,7 @@ Spawn one `general-purpose` agent:
 
 Wait for it. Read only its report's **Status**, **Commit** and **Questions** sections. Record the commit sha in `state.md` for round N.
 
-- **Questions** that block the build (a spec ambiguity, an open product question, a non-goal) → ask the user with AskUserQuestion, record the answer in `state.md` under *Decisions*, and spawn a new builder with the answer added to its brief. Never answer a product question yourself.
+- **Questions** that block the build (a spec ambiguity, an open product question, a non-goal) → ask the user in one message (a structured question if the harness has one), record the answer in `state.md` under *Decisions*, and spawn a new builder with the answer added to its brief. Never answer a product question yourself.
 - **Status: blocked** for a non-product reason (a missing tool, a broken environment) → tell the user what's needed.
 
 ## 2. Verify and review (fresh subagents, in parallel)

@@ -7,7 +7,7 @@ description: Plan and write the tests for a feature, bottom-up. Everything that 
 
 **If you're running as a subagent** (for example, launched by `/orchestrator`), you can't launch subagents. Do the steps marked "subagent" yourself, and do only the steps and checkpoint cases you were asked for.
 
-**Project specifics** (test file locations, commands, frameworks, how to act as a role, e2e sign-in) come from the **Project config** section of `CLAUDE.md`. Read it first. If a value you need is missing there, infer it from the existing tests and config files, and say so in your report.
+**Project specifics** (test file locations, commands, frameworks, how to act as a role, e2e sign-in) come from the **Project config** section of the project instruction file (`AGENTS.md`, or `CLAUDE.md` if that is what this repo uses). Read it first. If a value you need is missing there, infer it from the existing tests and config files, and say so in your report.
 
 Rule: **push every check to the lowest layer that can prove it.** A browser test is only for things that exist only in the browser. Layers run in order, and a layer runs only once the one below it passes:
 

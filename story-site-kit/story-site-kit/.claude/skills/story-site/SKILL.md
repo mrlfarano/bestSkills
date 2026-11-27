@@ -17,7 +17,7 @@ Each phase ends with a user checkpoint. `brief.md` is the source of truth throug
 
 | Phase | Do | Skill |
 |---|---|---|
-| 1. Brief | Interview in AskUserQuestion rounds → `brief.md` | `brief` |
+| 1. Brief | Interview in question rounds → `brief.md` | `brief` |
 | 2. Design | Full-journey Stitch screen → review → variants → **connect** each → **polish** the master | `stitch` → [flows/story-site.md](../stitch/flows/story-site.md) |
 | 3. Build | Implement the master screen in the repo | `scrollytelling` → [references/story-site-patterns.md](../scrollytelling/references/story-site-patterns.md) |
 | 4. Fidelity QA | Built page vs. Stitch at 1920/1280/768/390, plus contrast | `stitch-review` |
@@ -26,7 +26,7 @@ Each phase ends with a user checkpoint. `brief.md` is the source of truth throug
 
 ## Working rules (each one came from a correction on a previous build)
 
-- **Interview, don't guess.** Ask design questions with AskUserQuestion. If a question times out, take the recommended option, say so, and log it as "defaulted". Re-ask later if it matters.
+- **Interview, don't guess.** Ask design questions in one message per round. If a question times out, take the recommended option, say so, and log it as "defaulted". Re-ask later if it matters.
 - **Read the framework's bundled docs first.** For Next.js, read `node_modules/next/dist/docs/` before writing code (APIs change: `preload` replaced `priority`, `images.qualities` is required, `LayoutProps`, `cacheComponents`).
 - **Verify before you report.** Screenshot the real page with headless Chrome at desktop and phone sizes *and* with `prefers-reduced-motion`, scrolling through every chapter and every cut. Reports say what was verified and what wasn't.
 - **"Fix all" means all.** Fix every finding, including Lows, then re-run the capture and contrast check. If something truly can't be done (a missing asset, a blocked download), say exactly why and what unblocks it.

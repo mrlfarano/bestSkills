@@ -518,7 +518,7 @@ GE=/path/to/graph-engineering/skills
 
 mkdir -p .claude/skills
 cp -R "$GE/2-embedded/second-opinion" .claude/skills/
-chmod +x .claude/skills/second-opinion/scripts/second-opinion.sh
+chmod +x skills/2-embedded/second-opinion/scripts/second-opinion.sh
 ```
 
 Restart Claude Code and it will start firing on its own after implementations. The rest of
@@ -582,7 +582,7 @@ your reading of it.
 **Run it on Opus.** The whole point is a smarter second read. Say so explicitly:
 
 ```bash
-.claude/skills/second-opinion/scripts/second-opinion.sh <packet> --model opus
+skills/2-embedded/second-opinion/scripts/second-opinion.sh <packet> --model opus
 ```
 
 For something small and mechanical, `--model sonnet` catches the same planted bugs at a

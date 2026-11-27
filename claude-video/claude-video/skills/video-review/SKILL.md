@@ -1,6 +1,6 @@
 ---
 name: video-review
-description: Review loop for a code-built video (the video/ page that video-build makes). First makes one contact sheet of the whole video and checks it as a stranger would, then opens a review viewer where the user plays and scrubs the video, leaves notes pinned to exact frames (optionally with a marked area), and either sends all the notes at once or approves. Each batch is sorted by beat: every small fix (copy, sizes, colours, timings) goes to the video-fixer agent in one call, and Claude makes only the bigger design changes. Then the next round opens. The final MP4 is rendered only after the user approves. Use whenever the user wants to review, check, give feedback or notes on, comment on, sign off or approve the video, says "let me review it", "I have notes", "approved", "render it", "export the mp4", or a build has just been handed off and the next step is review. Not for writing the brief (video-brief) or building the first version (video-build).
+description: Review loop for a code-built video (the video/ page that video-build makes). First makes one contact sheet of the whole video and checks it as a stranger would, then opens a review viewer where the user plays and scrubs the video, leaves notes pinned to exact frames (optionally with a marked area), and either sends all the notes at once or approves. Each batch is sorted by beat: every small fix (copy, sizes, colours, timings) goes to the video-fixer agent in one call, and the agent makes the bigger design changes.
 ---
 
 # Video review
@@ -111,13 +111,13 @@ Sort every note by beat (the note's beat id), then by kind, and split mixed ones
 
 If a round has no small fixes, skip step 4. If it has only small fixes, the fixer does the whole round.
 
-**Unclear notes:** try to resolve them yourself from the code and measurements first. If a note is still genuinely ambiguous and the wrong guess would waste a round, collect **all** such questions into one AskUserQuestion (or one message), and keep working on every other note meanwhile. For minor ambiguity, take the most literal, smallest reading and flag it in the changes file.
+**Unclear notes:** try to resolve them yourself from the code and measurements first. If a note is still genuinely ambiguous and the wrong guess would waste a round, collect **all** such questions into one message, and keep working on every other note meanwhile. For minor ambiguity, take the most literal, smallest reading and flag it in the changes file.
 
 **Notes that break the brief or the slop list:** the user's note wins. That counts as asking for it by name. Do it, append the override to `video.md` §13 "Decisions made during build" ("S-M1 overridden in round 2 at the user's request: …"), and mention it.
 
 ## 4. Dispatch the small fixes, all in one call
 
-Launch one `video-fixer` agent (`subagent_type: "video-fixer"`) with every small fix of the round, grouped by beat. It runs in the background, so do your own changes meanwhile (step 5). The agent already knows the build rules and where things live; send only the notes, as the viewer printed them, plus the target value when you know it:
+Launch one fresh subagent for the video-fixer role (paste the video-fixer agent file at the top of the prompt if it exists) with every small fix of the round, grouped by beat. It runs in the background, so do your own changes meanwhile (step 5). The agent already knows the build rules and where things live; send only the notes, as the viewer printed them, plus the target value when you know it:
 
 ```
 Review round <N>, video in video/. Note ids matter for your report. Grouped by beat.

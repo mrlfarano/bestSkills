@@ -22,9 +22,9 @@ This skill relies on the Git workflow in `CLAUDE.md`: one branch per feature, me
 
 ## 0. Intake
 
-1. The report is `$ARGUMENTS`, in the user's words. Copy it verbatim to the top of `$BUG/notes.md`. Don't rewrite it; your reading of it is a hypothesis.
+1. The report is whatever the user pointed at (a message, a file, a failing command), in the user's words. Copy it verbatim to the top of `$BUG/notes.md`. Don't rewrite it; your reading of it is a hypothesis.
 2. Pull out what it gives you: who (logged out, which kind of user), where (URL or screen), what they did, what they saw, what they expected, when, screen size, browser. Note what's missing.
-3. Ask (one AskUserQuestion, at most 3 questions) **only** if you can't even pick a page or flow to try. Otherwise start reproducing; missing details are things you vary in §2.
+3. Ask (one message, at most 3 questions) **only** if you can't even pick a page or flow to try. Otherwise start reproducing; missing details are things you vary in §2.
 
 ## 1. Find what *should* happen
 

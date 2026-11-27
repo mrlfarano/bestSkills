@@ -1,6 +1,6 @@
 ---
 name: first-time-user
-description: Send a blind subagent through the running app as a first-time visitor and report every place a new user gets stuck, confused or slowed down, with suggested fixes. The subagent (`.claude/agents/first-time-user.md`) gets only a URL; a hook stops it reading code, specs, docs or files, so it can use nothing but the browser via agent-browser. The app runs on throwaway test data. Use when the user asks for a first-time user test, a fresh-eyes or cold walkthrough, onboarding friction, "where would a new user get stuck", or "/first-time-user [feature or goal]".
+description: Send a blind subagent through the running app as a first-time visitor and report every place a new user gets stuck, confused or slowed down, with suggested fixes. The subagent (`.claude/agents/first-time-user.md`) gets only a URL; a hook stops it reading code, specs, docs or files, so it can use nothing but the browser via agent-browser. The app runs on throwaway test data. Use when the user asks for a first-time user test, a fresh-eyes or cold walkthrough, onboarding friction, "what does a new user see". The text the user supplied after the skill name. If none was supplied, ask once what to work on, or take the scope from the conversation.
 ---
 
 # First-time user test
@@ -15,13 +15,13 @@ preflight ─▶ throwaway data + production build ─▶ first-time-user agent(
 
 ## What keeps the subagent blind
 
-- `.claude/agents/first-time-user.md` has `tools: Bash, Read` and `omitClaudeMd: true`, so it doesn't load `CLAUDE.md` or `REVIEW.md`.
-- Its frontmatter `PreToolUse` hook (`.claude/hooks/first-time-user-guard.mjs`, matcher `*`) only lets through single `agent-browser` commands on `http://localhost` / `127.0.0.1` pages (no JS eval, cookies, file upload, framework internals or source maps), screenshots under `<evidenceDir>/first-time-user/`, and Read of image files in that folder. Every other tool and every other command is denied, so it can't read the code through the terminal either (`cat`, `grep`, `curl`, `node` …). It fails closed.
+- The visitor's brief is `.claude/agents/first-time-user.md`. On Claude Code its frontmatter limits tools to Bash and Read and skips the project instruction file. On any other harness, you enforce the same limit yourself: the prompt contains the brief below and no project instructions, no `REVIEW.md`, and no code. The visitor gets a URL. It does not get the spec, the code, or your reasoning.
+- On Claude Code, the agent's `PreToolUse` hook (`.claude/hooks/first-time-user-guard.mjs`) only lets through single `agent-browser` commands on `http://localhost` / `127.0.0.1` pages (no JS eval, cookies, file upload, framework internals or source maps), screenshots under `<evidenceDir>/first-time-user/`, and reads of image files in that folder. If this harness has no such hook, put that same allowlist in the prompt and treat any other command the visitor reports as a failed run, not as a finding.
 - The one leak left is **you**. The brief below is the only thing it learns about the app. Don't add the product name, what it does, routes, seeded logins, copy, specs or hints, even when a run goes badly.
 
 ## 0. Preflight
 
-1. **What to test.** `$ARGUMENTS` may name a feature, give one or more visitor goals in the user's own words ("you just joined a team and want to share a file with them"), or be empty.
+1. **What to test.** The user may name a feature, give one or more visitor goals in their own words ("you just joined a team and want to share a file with them"), or say nothing.
    - **Empty**: one visitor, no goal, starting at the home page. Working out what the site is for is part of the test.
    - **Goals** (one per line or separated by `;`): one visitor per goal, passed **verbatim**. Never write a goal yourself.
    - **A feature name**: read its `rd.md`. Start the visitor where a real person would arrive for it: the home page, or the feature's own URL only if real users get sent a link to it (an email, a share link). For the goal, ask the user in one question how a customer would put it, offering the RD's first user story in plain everyday words (no product names, no labels from the UI) as the default. Use what they confirm, verbatim.
@@ -46,7 +46,7 @@ Seed data matters: an empty app tests nothing but the empty states. Use the proj
 
 ## 2. Brief the visitor(s)
 
-One `Agent` call per visitor, `subagent_type: "first-time-user"`, all in one message so they run in parallel. Send this brief **exactly**, filling only the angle-bracket fields:
+One fresh subagent per visitor, all launched together so they run in parallel. Paste `.claude/agents/first-time-user.md` at the top of each prompt if that file exists; otherwise the brief below is the whole instruction. Send this brief **exactly**, filling only the angle-bracket fields:
 
 > Here's a link someone sent you: http://localhost:<PORT><start path>
 > Browser command (this is `AB`): `<AB>`

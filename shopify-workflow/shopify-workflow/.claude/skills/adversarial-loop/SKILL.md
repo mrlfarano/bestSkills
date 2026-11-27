@@ -10,14 +10,14 @@ You are the **coordinator**. You run in the main session because only the main s
 ## Setup
 
 - **Thread file:** under `/orchestrator`, it's `docs/reviews/<slug>-<id>.md`. Standalone, it's `docs/reviews/<topic>-<YYYY-MM-DD>.md`. Create it with a header: the checkpoint's goal and acceptance criteria (or the user's scope), the `changed_files`, and the verify commands. Nothing else.
-- **Scope:** the checkpoint slice and `changed_files`. Standalone, it's `git diff HEAD` plus untracked files, and the verify commands are the full test suite, lint and build from the **Project config** section of `CLAUDE.md`.
+- **Scope:** the checkpoint slice and `changed_files`. Standalone, it's `git diff HEAD` plus untracked files, and the verify commands are the full test suite, lint and build from the **Project config** section of the project instruction file (`AGENTS.md`, or `CLAUDE.md` if that is what this repo uses).
 - **Under `/orchestrator`,** prompts start with the gate markers: `[checkpoint <slug>#<id> review]` for the critic and `[checkpoint <slug>#<id> fix]` for the fixer.
 
 ## Rounds (at most 4)
 
 1. **Critic, round 1:** start `adversarial-reviewer` with the scope, the thread path and "Debate mode, round 1". Keep its agent ID. If it returns `VERDICT: PASS`, you're done; go to the end.
-2. **Fixer, round N:** start `fixer` with the thread path, the scope and "round N". On later rounds, resume the **same** fixer with SendMessage and its ID: "Round N: the critic has ruled, see the thread." Add its `FILES` to `changed_files`.
-3. **Critic, round N+1:** resume the **same** critic with SendMessage: "Round N+1: the fixer has responded, see the thread. Verify, rule, and attack the new changes."
+2. **Fixer, round N:** start `fixer` with the thread path, the scope and "round N". On later rounds, resume the **same** fixer if this harness can continue an agent by id; otherwise start a fresh fixer and point it at the thread file. Tell it: "Round N: the critic has ruled, see the thread." Add its `FILES` to `changed_files`.
+3. **Critic, round N+1:** resume the **same** critic if this harness can continue an agent by id; otherwise start a fresh critic pointed at the thread. Tell it: "Round N+1: the fixer has responded, see the thread. Verify, rule, and attack the new changes."
 4. `VERDICT: PASS` ends the loop. Otherwise repeat from step 2.
 
 Unlike the orchestrator's "fresh workers" rule, each role here keeps its context: the critic remembers what it flagged, and the fixer remembers what it changed. They stay isolated from each other and from you, and the thread file is the only thing they share.

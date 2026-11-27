@@ -1,7 +1,6 @@
 ---
 name: advisor
 description: Consult a stronger reviewer model that reads the task context and returns a plan, a correction, or a stop signal. Use before committing to an approach, when stuck or not converging, when considering a change of approach, and when you believe the task is complete.
-model: gpt-5.6-sol
 metadata:
   short-description: Consult a stronger reviewer model for a plan, correction, or stop signal
 ---
@@ -36,7 +35,7 @@ Before spawning, know what you will forward: the user's actual request, what you
 
    Required parameters:
 
-   - `model`: `gpt-5.6-sol`
+   - `model`: a stronger reviewer model (the pack suggests gpt-5.6-sol at high effort; use the strongest reviewer this harness can call)
    - `reasoning_effort`: `high`
    - `task_name`: `advisor`
    - `fork_turns`: a positive integer string such as `"60"`
@@ -110,14 +109,14 @@ If your retrieved data points one way and the advisor points another, do not sil
 | Symptom | Cause | Fix |
 |---|---|---|
 | Advisor runs on your own model | `fork_turns` was `"all"` or omitted | Set it to `"none"` or a positive integer string |
-| `Unknown model` error | Wrong slug | Use exactly `gpt-5.6-sol` |
-| `Reasoning effort not supported` | Invalid effort for the model | `gpt-5.6-sol` accepts `low`, `medium`, `high`, `xhigh`, `max`, `ultra` |
+| `Unknown model` error | Wrong slug | Use the strongest reviewer model this harness supports (pack suggests gpt-5.6-sol at high) |
+| `Reasoning effort not supported` | Invalid effort for the model | Use the strongest reviewer this harness can call at its highest supported effort |
 | Advisor returns generic filler | Payload too thin | Include the actual tool results and the approach, not a summary of your intent |
 | Advisor writes an implementation | Contract omitted from the payload | Paste the contract section verbatim |
 
 ## Verification checklist
 
-- `model` was `gpt-5.6-sol` and `reasoning_effort` was `high`.
+- model was a stronger reviewer (pack suggests gpt-5.6-sol at high effort) and effort was the highest supported.
 - `fork_turns` was `"none"` or a positive integer string, never `"all"`.
 - The payload carried the task, the work done, and the current approach.
 - The deliverable was durable before any completion-time call.

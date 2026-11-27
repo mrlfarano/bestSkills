@@ -1,11 +1,9 @@
 ---
 name: autoloop
-description: Loop within a loop. Like /build, it runs the Karpathy loop one feature at a time, but after each feature it reviews how the run went (results.tsv), finds the builder's bad habits, and rewrites the "How to work" part of program.md so the next feature starts from the method that worked. Usage: /autoloop <feature, description of new features, or group>
-disable-model-invocation: true
-argument-hint: <feature or group>
+description: Loop within a loop. Like /build, it runs the Karpathy loop one feature at a time, but after each feature it reviews how the run went (results.tsv), finds the builder's bad habits, and rewrites the "How to work" part of program.md so the next feature starts from the method that worked. Usage: supply the feature, description of new features, or group after the skill name; if none was supplied, ask once what to work on, or take the scope from the conversation.
 ---
 
-Target: `$ARGUMENTS`. A feature from `FEATURES.md`, a group from the table at the top of
+Target: the target. A feature from `FEATURES.md`, a group from the table at the top of
 it (taken left to right), or a description of new features.
 
 You are the coach, not a builder. A plain `/build` is one pass: each builder runs the loop
@@ -32,7 +30,7 @@ rules written into `FEATURES.md` (as a group if there are several).
    recognise; no code. Ask: **"Do these match what you want? A yes starts the build;
    otherwise tell me what to change."** Revise and re-ask until you get a yes.
 3. Freeze: `node approve-checks.mjs <new features>`, then
-   `git add -A && git commit -m "checks for $ARGUMENTS"`. This must land before any builder
+   `git add -A && git commit -m "checks for the target"`. This must land before any builder
    starts, since a builder's undo (`git clean`) would otherwise delete the checks.
 
 ### Phase C: the coaching cycle (per feature, in order)

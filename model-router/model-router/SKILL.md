@@ -1,6 +1,6 @@
 ---
 name: model-router
-description: Triage what you're about to do and decide whether a different model should do it instead — route mechanical, well-specified work down to Haiku/Sonnet, escalate hard architecture/debugging/security reasoning up to Opus/Fable, and fan independent work out across parallel subagents. Consult this on every request before starting substantive work, not just when the user mentions models, cost, speed, or subagents — the whole point is that the user should never have to ask. Especially relevant for bulk mechanical edits, repo-wide sweeps, migrations, test scaffolding, boilerplate, deep debugging, architecture decisions, security review, and any task that decomposes into independent chunks.
+description: Triage what you're about to do and decide whether a different model should do it instead — route mechanical, well-specified work down to a cheap tier, escalate hard architecture/debugging/security reasoning up to frontier, and fan independent work out across parallel subagents. Consult this on every request before starting substantive work, not just when the user mentions models, cost, speed, or subagents — the whole point is that the user should never have to ask. Especially relevant for bulk mechanical edits, repo-wide sweeps, migrations, test scaffolding, boilerplate, deep debugging, architecture decisions, security review, and any task that decomposes into independent chunks.
 ---
 
 # Model router
@@ -23,12 +23,12 @@ Only continue if the task is **substantial** *and* **specifiable** — you could
 
 ## Step 2 — pick the model
 
-| Model | `model` value | Cost vs. Opus | Use for |
-|---|---|---|---|
-| Haiku 4.5 | `haiku` | ~0.2× | Mechanical, pattern-following work with a clear spec. 200K context. |
-| Sonnet 5 | `sonnet` | ~0.6× | Real coding that doesn't need frontier reasoning. Strong default for bulk implementation. |
-| Opus 5 | `opus` | 1× | Hard reasoning, architecture, subtle debugging, security. |
-| Fable 5 | `fable` | 2× | Reserve for genuinely frontier problems the session model is failing at. Not a default escalation. |
+| Tier | When to use | Map to harness models |
+|---|---|---|
+| cheap | Mechanical, pattern-following work with a clear spec. Bulk renames, format conversion, extracting values, applying a known rule across files. | map these to whatever models this harness actually has; examples from the Claude family: Haiku |
+| standard | Real coding that doesn't need frontier reasoning. Ordinary feature work, bounded refactors, tests, subsystem reads, doc, clean-repro debugging. | map these to whatever models this harness actually has; examples from the Claude family: Sonnet |
+| frontier | Hard reasoning, architecture, subtle debugging, security- or correctness-critical changes, anything touching auth/payments/data-loss, or any unit you could not scope confidently. | map these to whatever models this harness actually has; examples from the Claude family: Opus |
+| last-resort | Only when the user explicitly asks, or when frontier is failing on a genuinely frontier problem. | map these to whatever models this harness actually has; examples from the Claude family: Fable |
 
 **Route down** when the work is mechanical and well-specified: bulk renames and find-replace with a stated rule, applying one known pattern across many files, scaffolding tests from an existing example, changelog and doc generation from a diff, config and boilerplate, mechanical migrations where the transform is already decided. The tell is that *you already know the answer* and what remains is typing.
 
@@ -40,7 +40,7 @@ Don't route down when correctness is hard to verify, the spec is fuzzy, or the w
 
 ## Step 3 — delegate
 
-Use the Agent tool with an explicit `model`. Brief it properly: subagents inherit no conversation history, so state the goal, the exact files or scope, the convention to follow, and what to report back. A vague brief to a cheap model is how routing goes wrong.
+Use your subagent tool, with an explicit model when the harness allows it. Brief it properly: subagents inherit no conversation history, so state the goal, the exact files or scope, the convention to follow, and what to report back. A vague brief to a cheap model is how routing goes wrong.
 
 Say the call in **one line** before you spawn, so the user can see and override it:
 

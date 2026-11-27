@@ -35,7 +35,7 @@ what makes two reviews weeks apart comparable.
 | Skill | What it does |
 |---|---|
 | `feature-verify` | Browser-verifies a just-finished feature using **chrome-headless-shell** instead of full Chrome. Proves the feature works *and* that it didn't break the routes that depend on the changed files. Ships with a blast-radius script and a throwaway Puppeteer harness. Reports only — never edits app code. |
-| `second-opinion` | Spawns a **fresh Claude via `claude -p`** that cannot see your reasoning, hands it the spec and the diff, then triages what comes back. The reviewer gets `Read,Grep,Glob` only. |
+| `second-opinion` | Spawns a **fresh subagent** that cannot see your reasoning, hands it the spec and the diff, then triages what comes back. On Claude Code, `scripts/second-opinion.sh` can run that reviewer via `claude -p` with Read, Grep, and Glob only. |
 
 `feature-verify` and `verify-feature` have annoyingly similar names. The difference:
 `feature-verify` drives a browser and asks *does it work*. `verify-feature` reads the

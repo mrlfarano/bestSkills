@@ -52,7 +52,7 @@ A topic is a *subject*, not a filename. Match on meaning.
   plan.
 - Announce the plan in three lines before building. The user can veto a route
   before tokens are spent, not after.
-- Three skills are user-invoked only (`disable-model-invocation: true`):
+- Three skills are user-invoked only (do not load them unless the user asked for that skill):
   `explain-interface`, `interface-review`, `variant`. Never auto-fire them. When
   a request belongs to one, say so and stop.
 

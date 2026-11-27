@@ -43,7 +43,7 @@ Keep a short private list of what's **known** and what's **unknown**. Use the kn
 
 ## 3. Ask which mode
 
-Make one AskUserQuestion call with a single question and these three options. Keep the meaning; you may tailor the wording to the subject. Skip this step only if the user already named a mode.
+Ask one question with these three options. Keep the meaning; you may tailor the wording to the subject. Skip this step only if the user already named a mode.
 
 - **header:** `Brief depth`
 - **question:** "How much do you want to steer this video's direction?"
@@ -54,7 +54,7 @@ Make one AskUserQuestion call with a single question and these three options. Ke
 
 ## 4. Interview
 
-### AskUserQuestion rules
+### Question rules
 
 - Each call takes at most 4 questions. Each question takes 2–4 options and a `header` of at most 12 characters. "Other" is added automatically, so never add it yourself.
 - **Options are real, tailored directions**, never generic labels. For a CLI tool launch, write "Terminal-first: the command typed in real time, then a hard cut to the result", not "Tech style". For a skincare brand, write "Macro texture: slow push-ins on the product surface under a warm key light", not "Elegant".
@@ -149,7 +149,7 @@ Fix everything that hits. A pattern can only be **overridden** when the user ask
    ```
    `<chrome>` is `$CHROME_PATH` if it's set; otherwise on macOS `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`, on Windows `C:\Program Files\Google\Chrome\Application\chrome.exe` (use the full Windows path in place of `$PWD` there), and on Linux `google-chrome` or `chromium`. If there's no Chrome, use `npx playwright screenshot --viewport-size=1920,1080 <file> <out.png>`. Read the PNG and check it against the slop list. Also check that the text would still be legible scaled down to a 360px-wide phone. Fix and re-render until it passes.
 4. **Show the frames.** If the Artifact tool is available, publish one private page with the frames side by side, each labelled with its beat and timecode, and give the link. Otherwise, give the absolute paths of the PNGs.
-5. **Get approval** with AskUserQuestion:
+5. **Get approval** by asking:
    - For a settled direction: "Approve these frames (Recommended)" or "Adjust" (the user describes changes in Other).
    - For alternatives: one option per direction, with a one-line description of each.
    - Iterate with small changes. Only start over if the user asks.
@@ -182,7 +182,7 @@ Follow [references/video-md-template.md](references/video-md-template.md) sectio
 - **Assets are real.** Run `ls` on every asset path to confirm it exists. Anything missing goes under "To create or obtain", with a fallback the build session can use without stopping.
 - **Frames are linked:** each style frame is referenced from the beat it belongs to.
 - **Write it as a draft first:** `Status: DRAFT (not approved, do not build)`.
-- **Get the brief and the track approved.** Show the user a short summary covering the one line, the shot list beats with timings, the palette, the type, the music (with the WAV's absolute path) and every `[assumed]` decision, plus the path to `video.md`. Then make one AskUserQuestion call with two questions:
+- **Get the brief and the track approved.** Show the user a short summary covering the one line, the shot list beats with timings, the palette, the type, the music (with the WAV's absolute path) and every `[assumed]` decision, plus the path to `video.md`. Then ask two questions in one message:
   - **Brief:** "Approve the brief (Recommended)" or "Change something" (the user describes the changes in Other).
   - **Music** (skip it if there's no music): "Approve the track (Recommended)", "Change the track" (the user describes it in Other) or "Use my own track instead".
 

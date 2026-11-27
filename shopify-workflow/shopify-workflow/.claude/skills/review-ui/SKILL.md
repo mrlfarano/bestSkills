@@ -1,6 +1,6 @@
 ---
 name: review-ui
-description: Compare the live UI of the web app against its HTML prototype in prototypes/ and report the visual and behavioral gaps. Screenshots both, then two parallel reviewers (subagents, or `claude -p`) diff them, one for visuals and one for behavior. Use when the user asks to review, check, or diff the implemented UI against a prototype (e.g. "/review-ui order-list", "does the settings page match the prototype?").
+description: Compare the live UI of the web app against its HTML prototype in prototypes/ and report the visual and behavioral gaps. Screenshots both, then two parallel reviewers (subagents, or spawn a fresh subagent that cannot see your reasoning) diff them, one for visuals and one for behavior. Use when the user asks to review, check, or diff the implemented UI against a prototype (e.g. "/review-ui order-list", "does the settings page match the prototype?").
 ---
 
 # Review UI against prototype
@@ -90,10 +90,9 @@ Give each one only:
 
 The visual reviewer judges sizes **proportionally** against each screenshot's own dimensions, not by eye. The behavior reviewer owns the MISMATCH findings.
 
-**Alternative: `claude -p`.** Use this when the user asks for it, or for a fully separate process. Run both from the repo root, in parallel:
+**Alternative: spawn a fresh subagent.** Use this when the user asks for it, or for a fully separate process. If this harness has no subagents, run the reviewer prompt in a new session and paste back only its findings. Run both from the repo root, in parallel:
 ```bash
-claude -p --agent ui-visual-reviewer "<inputs above>"
-claude -p --agent ui-behavior-reviewer "<inputs above>"
+# spawn a fresh subagent with the ui-visual-reviewer / ui-behavior-reviewer prompt
 ```
 
 ## 5. Report (standalone only)

@@ -54,7 +54,7 @@ Send every independent unit in a **single message with multiple tool calls** so 
 ```
 Agent(
   description: "<3-5 words>",
-  subagent_type: "general-purpose",   # or Explore for read-only search, Plan for design
+  a fresh general subagent (read-only if the harness has an explore agent; a planner only if one exists)
   model: "sonnet",                    # from the table above
   prompt: "<self-contained brief>"
 )

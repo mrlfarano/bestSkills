@@ -1,6 +1,6 @@
 # Question bank: Detailed mode
 
-The rounds are in order. Each round is one AskUserQuestion call with at most 4 questions. Before each round, drop any question that's already answered (by the user, by the repo, or by an earlier answer), and merge rounds if they end up short.
+The rounds are in order. Each round is one message with at most 4 questions. Before each round, drop any question that's already answered (by the user, by the repo, or by an earlier answer), and merge rounds if they end up short.
 
 The example options below show the **shape** of an option. Never copy them as they are. Rewrite every option for this subject, using what step 2 found. Every option must avoid the banned slop patterns.
 

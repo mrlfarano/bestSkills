@@ -9,7 +9,7 @@ The skills carry the lessons from a full build: what reviewers flagged, what had
 | Skill | Use it for |
 |---|---|
 | `story-site` | **Start here.** The whole loop, the working rules, and the "make it more insane" escalation ladder. |
-| `brief` | Interview rounds (AskUserQuestion) → `brief.md`, the source of truth. Includes a fill-in template. |
+| `brief` | Interview rounds, one message at a time, → `brief.md`, the source of truth. Includes a fill-in template. |
 | `stitch` | The Stitch CLI skill, plus `flows/story-site.md`: prompt templates for the full-journey screen, variants, "connect" (section contract), polish, and CLI gotchas. |
 | `scrollytelling` | Scroll-storytelling guidance, plus `references/story-site-patterns.md`: the proven build architecture and patterns (sticky stages, one rAF loop, match-cut ring, corner turns, sideways tracks, set pieces, HUD, Lenis, contrast scrims, reduced-motion matrix, verification). |
 | `stitch-review` | Built page vs. Stitch at 1920/1280/768/390, plus measured WCAG contrast. Ships `shoot.mjs` (no npm deps). |

@@ -4,23 +4,17 @@ description: >-
   Run zero-context Goldfish reviewer agents in parallel against a design spec,
   triage and apply their findings automatically, and loop until no Blocker or
   Major findings remain. Escalates only product/value decisions to the human.
-  Use when the user wants a spec, design doc, or implementation plan reviewed.
-argument-hint: "<path to spec> [rounds=N]"
+  Use when the user wants a spec, design doc, or implementation plan reviewed. The text the user supplied after the skill name. If none was supplied, ask once what to work on, or take the scope from the conversation.
 ---
 
 # Review (Goldfish swarm, Elephant triage)
 
-Input: `$ARGUMENTS`: path to the spec, optionally `rounds=N` (default 3). If
-no path is given, use the spec written or discussed most recently in this
-conversation; if there is none, find the newest file in the design folder.
+Input: a path to the spec, optionally `rounds=N` (default 3). If no path is given, use the spec written or discussed most recently in this conversation; if there is none, find the newest file in the design folder. Ask the user only if there is truly nothing to review.
 Ask the user only if there is truly nothing to review.
 
 ## 1. Dispatch the Goldfish
 
-Spawn these four reviewers **in parallel, in one message**, with the Agent
-tool (plugin agent types are `egm-lite:<name>`; if they are not registered,
-use a general-purpose agent and tell it to read
-`${CLAUDE_PLUGIN_ROOT}/agents/<name>.md` first and follow it):
+Spawn these four reviewers **in parallel, in one message**. If this harness has plugin agents named `egm-lite:<name>`, use those. Otherwise use a general subagent and tell it to read `<this-skill-dir>/../../agents/<name>.md` first and follow it. This skill lives at `egm/skills/review/`, and the briefs live at `egm/agents/`. Two directories up, not one. The path is the same whether you opened this file directly or through a `.agents/skills/review` symlink.
 
 | Agent | Looks for |
 |-------|-----------|

@@ -1,7 +1,6 @@
 ---
 name: wayfinder
-description: Work out what you're actually building by answering one question at a time, and turn every answer into a check — so you finish with a written standard for what "done and right" means, not just a plan.
-disable-model-invocation: true
+description: Work out what you're actually building by answering one question at a time, and turn every answer into a check — so you finish with a written standard for what "done and right" means, not just a plan. The user invokes this by asking to use the wayfinder skill; it does not auto-run.
 ---
 
 An idea has arrived, and the way from here to the finished thing isn't visible yet. This skill finds that way by naming where you're going, laying out the questions standing between here and there, and working them one at a time.

@@ -3,15 +3,12 @@ name: drift
 description: >-
   Compare design specs against the current code and report where they have
   diverged. Use when the user asks to check drift, find stale design docs, or
-  verify that code matches its specs.
-argument-hint: "[spec file or folder]"
+  verify that code matches its specs. The text the user supplied after the skill name. If none was supplied, ask once what to work on, or take the scope from the conversation.
 ---
 
 # Drift check
 
-Input: `$ARGUMENTS`: a spec file or folder. If empty, use the repo's design
-folder (`docs/designs/`, `docs/specs/`, `rfcs/`…). Skip `*.review.md` logs,
-`DRIFT_REPORT.md`, and index files (`README.md`, `SITEMAP.md`).
+Input: a spec file or folder the user named. If empty, use the repo's design folder (`docs/designs/`, `docs/specs/`, `rfcs/`…). Skip `*.review.md` logs, `DRIFT_REPORT.md`, and index files (`README.md`, `SITEMAP.md`).
 
 1. **Fan out.** For each spec, spawn one general-purpose agent, in parallel
    (batches of up to 5). Prompt, with nothing else added:

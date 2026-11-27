@@ -1,18 +1,16 @@
 ---
 name: build
-description: Runs the Karpathy loop on one or more features, one pass. Writes the checks first, gets your yes, locks them in, then hands each feature to a fresh feature-builder that loops (change, score, keep or undo) until every check passes. Usage: /build <feature, description of a new feature, or group>
-disable-model-invocation: true
-argument-hint: <feature or group>
+description: Runs the Karpathy loop on one or more features, one pass. Writes the checks first, gets your yes, locks them in, then hands each feature to a fresh feature-builder that loops (change, score, keep or undo) until every check passes. Usage: supply the feature, description of a new feature, or group after the skill name; if none was supplied, ask once what to work on, or take the scope from the conversation.
 ---
 
-Build `$ARGUMENTS`: a feature name from `FEATURES.md`, a group from the table at the top
+Build the target: a feature name from `FEATURES.md`, a group from the table at the top
 of it (its features run left to right), or a description of a new feature.
 
 You run the loop; you don't build. Feature code is written by feature-builders.
 
 ## 0. Ground ready
 
-Follow `.claude/loop-kit/SETUP.md`. If `$ARGUMENTS` describes a feature that isn't in
+Follow `.claude/loop-kit/SETUP.md`. If the target describes a feature that isn't in
 `FEATURES.md` yet, that's where it gets a kebab-case name and its rules written down.
 
 ## 1. Checks
@@ -39,7 +37,7 @@ them into `checks/`, which the loop can't edit. Say which ones got locked in.
 
 ## 4. Run the loop
 
-1. Commit everything (`git add -A && git commit -m "checks for $ARGUMENTS"`), so the checks
+1. Commit everything (`git add -A && git commit -m "checks for the target"`), so the checks
    are safe and every undo has a clean place to go back to.
 2. For each feature, in order, spawn the **feature-builder** agent with just the feature
    name. One at a time: wait for it to finish before starting the next. Each starts with a

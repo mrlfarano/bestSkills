@@ -65,7 +65,7 @@ This is where slop gets prevented or baked in. If the user says "modern and clea
 
 Read `references/style-directions.md` and pick **3–4 directions that genuinely fit this product** — not a random sample. Each gets an honest one-liner: what it commits to, and what it gives up.
 
-Use `AskUserQuestion` if available, one question, four options. Make each label a real name, not a mood:
+Ask one question with four options (a structured question if the harness has one). Make each label a real name, not a mood:
 
 > **Swiss Editorial** — Müller-Brockmann grid discipline, flush-left, near-black ink on warm paper, one signal red for anything clickable. Serious and quiet. Gives up: warmth, playfulness, any decoration.
 >

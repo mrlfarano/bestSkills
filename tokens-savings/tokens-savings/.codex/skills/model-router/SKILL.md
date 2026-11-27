@@ -62,14 +62,14 @@ Two rules that override the table:
 
 Spawn all independent units in the same round so they run in parallel:
 
-Set these `spawn_agent` fields on each call, and pass the brief as the task content:
+Set these fields on each call to this harness's subagent tool (with an explicit cheaper or stronger model when the harness allows a per-agent model override), and pass the brief as the task content:
 
 - `task_name` — a short slug for the unit
 - `model` — from the table above
 - `reasoning_effort` — from the table above
-- `fork_turns` — `"none"` or a positive integer string (see below)
+- history control (if the harness supports it) — `"none"` or a positive integer string (see below)
 
-`fork_turns` **must** be `"none"` or a positive integer string. A full-history fork (`"all"` or omitted) inherits your model and reasoning effort and **rejects the overrides** — the routing silently does nothing. Use an integer so the agent keeps recent context; use `"none"` and brief it fully when the unit is genuinely independent of the conversation.
+History control **must** be `"none"` or a positive integer string if the harness supports it. A full-history fork (all turns or omitted) inherits your model and reasoning effort and **rejects the overrides** — the routing silently does nothing. Use an integer so the agent keeps recent context; use `"none"` and brief it fully when the unit is genuinely independent of the conversation.
 
 Each brief states the goal, the exact files or scope the agent owns, what "done" looks like, and what to report back. For code-change units, tell the agent to edit files directly and list the paths it changed in its final answer.
 
@@ -90,7 +90,7 @@ If the routing decision is the hard part — you cannot tell what the units are,
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Agent runs on your model, ignoring the override | `fork_turns` was `"all"` or omitted | Set `"none"` or a positive integer string |
+| Agent runs on your model, ignoring the override | history was full or omitted | Set `"none"` or a positive integer string |
 | `Unknown model` error | Wrong slug | Use exact slugs: `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` |
 | `Reasoning effort not supported` | Invalid effort for that model | `luna` tops out at `max`; only `sol` and `terra` accept `ultra` |
 | Two agents clobber the same file | Overlapping write sets | Re-split so write scopes are disjoint, or do it locally |
@@ -101,5 +101,5 @@ If the routing decision is the hard part — you cannot tell what the units are,
 - Every dispatched unit had a disjoint write set.
 - Nothing on your immediate critical path was delegated.
 - Every `luna` unit was genuinely mechanical, with no judgment call inside it.
-- `fork_turns` was never `"all"` on a unit carrying a model override.
+- history was never full on a unit carrying a model override.
 - You did real work while agents ran, rather than waiting.

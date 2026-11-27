@@ -1,8 +1,8 @@
 ---
 name: be-ambitious
-description: Runs a task with Felix Rieseberg's "How to be more ambitious" method (Altitude, Depth, Range) and then does the work that way. Climbs to the goal behind the task, redoes it the way a top professional would, brings in other fields as a crew doing real field work, sets a hard target with an outside judge built first, then executes, validates and leaves a durable workflow. Use when the user explicitly asks for more ambition on a task ("be ambitious", "go deeper", "go beyond", "10x this", "think bigger", "what would the best in the world do") or invokes /be-ambitious. Do not use for ordinary reviews, analyses, decks or fixes unless the user asks for the ambitious version; at most offer it in one line. Modes are /be-ambitious [task], /be-ambitious rewrite [prompt], /be-ambitious audit.
-argument-hint: "[task] | rewrite [prompt] | audit"
+description: Runs a task with Felix Rieseberg's "How to be more ambitious" method (Altitude, Depth, Range) and then does the work that way. Climbs to the goal behind the task, redoes it the way a top professional would, brings in other fields as a crew doing real field work, sets a hard target with an outside judge built first, then executes, validates and leaves a durable workflow. Use when the user explicitly asks for more ambition on a task ("be ambitious", "go deeper", "go beyond", "10x this..."). The text the user supplied after the skill name. If none was supplied, ask once what to work on, or take the scope from the conversation.
 ---
+
 
 # Be ambitious
 
@@ -119,7 +119,7 @@ Write the **ambition brief** (same fields as the rewrite shape, plus the raw mat
 ## 6. Execute
 
 - **Go to the raw material.** Pull the logs, the source, the full export, the original documents. Load them into something queryable (SQLite/DuckDB, a dataframe, a scratch repo) instead of reading samples by eye.
-- **Run the crew.** Full: one subagent per seat in a single message, using the brief template in `references/range.md`, each producing its artifact with evidence. Use the Agent tool; a Workflow only if the user explicitly opted into Workflows (invoking this skill is not that opt-in). Light: run the seats yourself, one after another.
+- **Run the crew.** Full: one subagent per seat in a single message, using the brief template in `references/range.md`, each producing its artifact with evidence. Use your subagent tool. Use a workflow runner only if the user explicitly opted into one (invoking this skill is not that opt-in). Light: run the seats yourself, one after another.
 - **Use the real instruments** from step 2. If you catch yourself making a table where a model belongs, stop and build the model.
 - **Attack the belief** with the raw data. Report what held and what broke.
 - **Integrate.** You're the editor: reconcile the artifacts, let the red team cut what doesn't survive, and fold the rest into one deliverable that also contains the literal ask.

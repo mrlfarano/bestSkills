@@ -1,11 +1,9 @@
 ---
 name: write-checks
-description: Turns a feature's rules from FEATURES.md into the checks that score it, before any feature code exists. /build and /autoloop follow this. Run it on its own only to prepare and lock checks without building yet. Usage: /write-checks <feature or group>
-disable-model-invocation: true
-argument-hint: <feature or group>
+description: Turns a feature's rules from FEATURES.md into the checks that score it, before any feature code exists. /build and /autoloop follow this. Run it on its own only to prepare and lock checks without building yet. Usage: supply the feature or group after the skill name; if none was supplied, ask once what to work on, or take the scope from the conversation.
 ---
 
-Write the checks for `$ARGUMENTS` (one or more features, or a group from the table at the
+Write the checks for the target (one or more features, or a group from the table at the
 top of `FEATURES.md`). These become the loop's scorer, so they decide what "done" means.
 The agent that builds the feature never judges its own code; it builds to these. Don't
 write any feature code.
@@ -40,4 +38,4 @@ For each feature:
 `.claude/loop-kit/SETUP.md` first if the project isn't set up. After writing, show the
 checks in plain words, one line each, per feature, and ask **"Happy with these? Say yes,
 or tell me what to change."** Revise until yes. Then run `node approve-checks.mjs <features>`
-to lock them in and commit (`git add -A && git commit -m "checks for $ARGUMENTS"`).
+to lock them in and commit (`git add -A && git commit -m "checks for the target"`).

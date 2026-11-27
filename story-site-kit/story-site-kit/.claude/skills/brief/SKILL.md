@@ -1,7 +1,7 @@
 ---
 name: brief
 description: >-
-  Interview the user in rounds with AskUserQuestion until the idea for a
+  Interview the user in rounds, one message at a time, until the idea for a
   scroll-driven storytelling site is fully specified, then write `brief.md`,
   the single source of truth that the Stitch, build, and review skills read.
   Subject-agnostic (history, product launch, biography, science, brand
@@ -15,7 +15,7 @@ Run an interview until every field of the brief template is decided, then write 
 
 ## How to interview
 
-- **Use AskUserQuestion only, ask up to 4 questions per round, and give each 2–4 concrete options.** Write the options for *their* subject. Put your recommended option first and mark it "(Recommended)". Use `multiSelect` for "pick all that apply" (tones, must-have beats, hooks).
+- **Ask up to 4 questions per round, in one message, and give each 2–4 concrete options.** Write the options for *their* subject. Put your recommended option first and mark it "(Recommended)". Use `multiSelect` for "pick all that apply" (tones, must-have beats, hooks).
 - **Run rounds until the template is full, usually 6–8.** Don't write the brief after round 1. Each round builds on the previous answers: options in round 4 should already reflect the story chosen in round 1.
 - **Hunt for contradictions and ask about them directly.** For example, the chosen ending happens chronologically before the last chapter. Offer two or three ways to reconcile it; a frame device is often the answer.
 - **Close with a concrete proposal.** Before writing, present the full chapter list (number, title, era or setting, beat) as one question: "Lock it / change X / add Y".

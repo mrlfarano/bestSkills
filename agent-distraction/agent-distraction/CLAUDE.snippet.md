@@ -1,5 +1,5 @@
 <!--
-Paste everything below this comment at the top of your project's CLAUDE.md (create one with /init if you don't have it).
+Paste everything below this comment at the top of your project's AGENTS.md, or CLAUDE.md if that is the instruction file this repo uses (create one with /init if you don't have it).
 Replace the {{…}} paths with where your plans live. /sweep relies on the first rule's "in progress" exception.
 -->
 

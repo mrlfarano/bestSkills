@@ -4,9 +4,9 @@
 
 Use the `model-router` skill on every prompt, before starting substantive work. It decides whether the task splits into independently-runnable units and which model each unit belongs on. Most prompts resolve to "work locally" in seconds — that is the expected outcome, not a failure of the skill.
 
-The `model-router` and `advisor` skills authorize `spawn_agent` with `model` and `reasoning_effort` overrides. Nothing else does; do not delegate outside them unless I ask.
+The `model-router` and `advisor` skills authorize spawning a subagent with an explicit model (and reasoning effort when the harness supports it). Nothing else does; do not delegate outside them unless I ask.
 
-When you override the model, `fork_turns` must be `"none"` or a positive integer string. A full-history fork inherits the parent model and silently discards the override.
+When you override the model, history control must be `"none"` or a positive integer string if the harness supports it. A full-history subagent inherits the parent model and silently discards the override.
 
 ## Advisor
 

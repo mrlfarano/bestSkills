@@ -3,8 +3,7 @@ name: spec
 description: >-
   Turn a feature idea, issue, or notes into a complete design spec in one pass,
   then hand it to the Goldfish review. Use when the user wants a design doc,
-  spec, or implementation plan for a feature before writing code.
-argument-hint: "<idea, issue link, or path to notes>"
+  spec, or implementation plan for a feature before writing code. The text the user supplied after the skill name. If none was supplied, ask once what to work on, or take the scope from the conversation.
 ---
 
 # Spec (the Elephant drafts)
@@ -13,8 +12,7 @@ You are the Elephant: you hold the full context and write the spec. Goldfish
 reviewers will tear it apart afterwards, so aim for complete and checkable,
 not polished.
 
-Input: `$ARGUMENTS` (an idea, a path to notes or an issue, or empty: then use
-what the conversation has already established).
+Input: an idea, a path to notes or an issue, or nothing. If nothing was given, use what the conversation has already established.
 
 ## 1. Gather context yourself
 
@@ -90,6 +88,6 @@ you name must exist unless marked `create`.
 
 Immediately run the review on the new spec: invoke the `egm-lite:review`
 skill with the spec path (or, if the Skill tool can't reach it, read and
-follow `${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md`). Stay in this
+follow the `review` skill next to this one, `<this-skill-dir>/../review/SKILL.md`). Stay in this
 conversation: you are the Elephant who must triage the findings. Do not stop
 to ask the user before reviewing.
