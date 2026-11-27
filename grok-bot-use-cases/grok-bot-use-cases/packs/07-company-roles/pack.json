@@ -1,0 +1,31 @@
+{
+  "title": "The company — Product, Marketing, Support, Growth",
+  "video_section": "L9 — Role building",
+  "summary": "Four departments in one group. You talk to Product; it decides what gets built and hands the work down the chain, and each department reports back when its part is done.",
+  "signins": [
+    "Nothing is required — these bots work from what they are given",
+    "Optionally your docs site for Support, and your app for Growth's first-run walk"
+  ],
+  "first_message": "Send the group what you just shipped, in a couple of sentences, and end with: run the round.",
+  "placeholders": {
+    "WORKSPACE_DIR": {
+      "ask": "Where should they keep working files?",
+      "default": "/workspace"
+    }
+  },
+  "bots": [
+    { "file": "product.md" },
+    { "file": "marketing.md" },
+    { "file": "support.md" },
+    { "file": "growth.md" }
+  ],
+  "group": {
+    "file": "group.md",
+    "members": [
+      "product.md",
+      "marketing.md",
+      "support.md",
+      "growth.md"
+    ]
+  }
+}

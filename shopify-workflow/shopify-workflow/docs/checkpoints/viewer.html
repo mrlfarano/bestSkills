@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+/* Neutral default palette. Swap in tokens from docs/DESIGN.md if you want the viewer on-brand. */
+:root {
+  --primary: #2E5A46; --secondary: #5E5C53; --tertiary: #2B4C7E;
+  --neutral: #F1EDE2; --surface: #FBF9F3; --ink: #1F221E; --border: #DCD5C4; --error: #9A3B2C;
+  --pass-bg: #E3EDE6; --fail-bg: #F4E1DC; --run-bg: #E2E8F2; --wait-bg: #ECE8DC;
+  --sans: "Public Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace; --r: 8px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--neutral); color: var(--ink); font: 15px/1.55 var(--sans); }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 80px; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--secondary); }
+h1 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 4px 0 8px; }
+.lede { font-size: 17px; margin: 0; }
+.muted { color: var(--secondary); }
+:focus-visible { outline: 2px solid var(--tertiary); outline-offset: 2px; }
+a { color: var(--tertiary); }
+
+/* status banner */
+.banner { margin: 20px 0 0; padding: 14px 16px; border-radius: var(--r); font-weight: 600; display: flex; gap: 10px; align-items: center; border: 1px solid; }
+.banner.run  { background: var(--run-bg);  color: var(--tertiary); border-color: #C3CFE2; }
+.banner.done { background: var(--pass-bg); color: var(--primary);  border-color: #BFD3C6; }
+.banner.stop { background: var(--fail-bg); color: var(--error);    border-color: #E3C0B6; }
+.banner .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
+.banner.run .dot { animation: pulse 1.6s infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+/* journey: step dots that grow with step size */
+.journey { display: flex; align-items: center; margin: 28px 0 6px; }
+.journey .line { flex: 1; height: 2px; background: var(--border); min-width: 8px; }
+.journey .line.on { background: var(--primary); }
+.jdot { border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; border: 2px solid var(--border); background: var(--surface); color: var(--secondary); cursor: pointer; padding: 0; font-family: var(--sans); }
+.jdot.passed  { background: var(--primary); border-color: var(--primary); color: #fff; }
+.jdot.running { border-color: var(--tertiary); color: var(--tertiary); box-shadow: 0 0 0 4px var(--run-bg); }
+.jdot.failed  { border-color: var(--error); color: var(--error); box-shadow: 0 0 0 4px var(--fail-bg); }
+.jdot.blocked { background: var(--error); border-color: var(--error); color: #fff; }
+.caption { font-size: 13px; margin: 0 0 24px; }
+
+/* step cards */
+.step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); margin: 12px 0; }
+.step.current { border-color: var(--tertiary); box-shadow: 0 0 0 1px var(--tertiary); }
+.step > summary { list-style: none; cursor: pointer; padding: 16px; display: grid; grid-template-columns: 36px 1fr; gap: 12px; }
+.step > summary::-webkit-details-marker { display: none; }
+.num { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--wait-bg); color: var(--secondary); }
+.passed .num { background: var(--primary); color: #fff; }
+.running .num { background: var(--run-bg); color: var(--tertiary); }
+.failed .num, .blocked .num { background: var(--fail-bg); color: var(--error); }
+.status { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.passed .status { color: var(--primary); } .running .status { color: var(--tertiary); }
+.failed .status, .blocked .status { color: var(--error); } .pending .status { color: var(--secondary); }
+.what { font-size: 17px; font-weight: 600; line-height: 1.35; margin: 2px 0 10px; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px; }
+.chk { font-size: 13px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--wait-bg); color: var(--secondary); white-space: nowrap; }
+.chk.passed { background: var(--pass-bg); border-color: #BFD3C6; color: var(--primary); }
+.chk.failed { background: var(--fail-bg); border-color: #E3C0B6; color: var(--error); }
+.chk.running { background: var(--run-bg); border-color: #C3CFE2; color: var(--tertiary); }
+.chk.na { background: transparent; border-style: dashed; color: #9A968A; }
+.more { font-size: 13px; color: var(--tertiary); margin-top: 10px; }
+.step[open] .more { display: none; }
+.body { padding: 0 16px 16px 64px; }
+.body h3 { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--secondary); margin: 14px 0 4px; }
+.body p { margin: 0; }
+.tech { margin-top: 16px; border-top: 1px dashed var(--border); padding-top: 10px; font-size: 13px; }
+.tech > summary { cursor: pointer; color: var(--secondary); }
+.tech code, .tech .mono { font-family: var(--mono); font-size: 12px; }
+.tech ul { margin: 4px 0; padding-left: 18px; }
+.finding { border-left: 3px solid var(--error); background: var(--fail-bg); padding: 6px 10px; margin: 6px 0; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+.cmd { display: block; background: var(--neutral); border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; margin: 3px 0; overflow-x: auto; white-space: pre; }
+
+/* side info */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; margin-top: 24px; }
+.panel h2 { font-size: 15px; margin: 0 0 8px; }
+.panel ul { margin: 0; padding-left: 18px; } .panel li { margin: 4px 0; }
+
+/* chrome */
+.top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+.live { font-size: 12px; color: var(--secondary); display: inline-flex; gap: 6px; align-items: center; }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: pulse 2s infinite; }
+.live.off::before { background: var(--border); animation: none; }
+select { font: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+.drop { border: 2px dashed var(--border); border-radius: var(--r); padding: 32px 16px; text-align: center; background: var(--surface); margin-top: 24px; }
+.drop.over { border-color: var(--primary); }
+@media (max-width: 520px) { .body { padding-left: 16px; } h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span class="eyebrow">Feature progress</span>
+    <span class="row"><span id="live" class="live off">static</span> <select id="picker" hidden aria-label="Choose a feature"></select></span>
+  </div>
+
+  <section id="empty" class="drop" hidden>
+    <p><strong>Open a feature plan</strong></p>
+    <p class="muted">Drop a file from <code>docs/checkpoints/</code> here, or choose one:</p>
+    <input type="file" id="file" accept=".json,application/json" aria-label="Feature plan file">
+    <p class="muted" style="font-size:13px">For live updates, run <code>python3 -m http.server 8765</code> from the repo root and open <code>localhost:8765/docs/checkpoints/viewer.html</code></p>
+  </section>
+
+  <section id="app" hidden>
+    <h1 id="title"></h1>
+    <p class="lede" id="summary"></p>
+    <div id="banner" class="banner run" role="status"><span class="dot"></span><span id="bannerText"></span></div>
+    <div class="journey" id="journey" aria-label="Steps overview"></div>
+    <p class="caption muted">Small steps first, each one a little bigger. A step must pass all its checks before the next one starts.</p>
+    <div id="steps"></div>
+    <div id="extra"></div>
+  </section>
+</main>
+
+<script>
+const SIZES = { xs: 1, s: 2, m: 3, l: 4, xl: 5 };
+const CHECKS = [
+  ["behavior", "Works", "Testing that it works"],
+  ["ui", "Looks right", "Comparing it with the design"],
+  ["review", "Code review", "Reviewing the code"],
+];
+const MAX_TRIES = 3;
+const served = location.protocol.startsWith("http");
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let plan = null, tests = null, lastText = "", lastTests = "", openIds = null;
+
+const gs = (cp, k) => { const g = cp.gates?.[k]; return !g ? "pending" : g.status === "n/a" ? "na" : g.status || "pending"; };
+const tries = (cp, k) => cp.gates?.[k]?.attempts || 0;
+const nProblems = (cp) => CHECKS.reduce((n, [k]) => n + (cp.gates?.[k]?.findings?.length || 0), 0);
+
+function stepState(cp, currentId) {
+  if (cp.status === "passed") return "passed";
+  if (CHECKS.some(([k]) => gs(cp, k) === "failed" && tries(cp, k) >= MAX_TRIES)) return "blocked";
+  if (cp.id !== currentId) return "pending";
+  return CHECKS.some(([k]) => gs(cp, k) === "failed") ? "failed" : "running";
+}
+
+// What is happening right now, in plain words.
+function activity(cp) {
+  const open = CHECKS.find(([k]) => ["pending", "failed"].includes(gs(cp, k)));
+  if (!open) return "Wrapping up";
+  const [k, , doing] = open;
+  const started = CHECKS.some(([kk]) => ["passed", "failed"].includes(gs(cp, kk)));
+  if (!started && !tries(cp, k)) return "Building it";
+  return gs(cp, k) === "failed" ? `Fixing problems found while ${doing.toLowerCase()} (try ${tries(cp, k) + 1})` : doing;
+}
+
+const STATUS = { passed: "Done", running: "In progress", failed: "Fixing problems", blocked: "Stuck, needs you", pending: "Not started" };
+
+function render() {
+  const cps = plan.checkpoints || [];
+  const current = cps.find((c) => c.status !== "passed");
+  const done = cps.filter((c) => c.status === "passed").length;
+  if (openIds === null) openIds = new Set(current ? [current.id] : []);
+
+  $("title").textContent = plan.feature || plan.slug || "Untitled feature";
+  $("summary").textContent = plan.plain_summary || plan.summary || "";
+  document.title = `${plan.feature || "Feature"} · ${done}/${cps.length}`;
+
+  // banner: one sentence on where things stand
+  const b = $("banner");
+  if (plan.halted?.reason) { b.className = "banner stop"; $("bannerText").textContent = `Stopped. Needs your input: ${plan.halted.reason}`; }
+  else if (!current) { b.className = "banner done"; $("bannerText").textContent = `All ${cps.length} steps done. Ready for you to try it.`; }
+  else {
+    const st = stepState(current, current.id);
+    b.className = "banner " + (st === "blocked" ? "stop" : "run");
+    $("bannerText").textContent = st === "blocked" ? `Step ${current.id} of ${cps.length} is stuck and needs you.` : `Step ${current.id} of ${cps.length}: ${activity(current)}`;
+  }
+
+  // journey dots, sized by step size
+  $("journey").innerHTML = cps.map((cp, i) => {
+    const s = stepState(cp, current?.id), d = 22 + (SIZES[cp.size] || 1) * 5;
+    return `${i ? `<span class="line ${cp.status === "passed" || s !== "pending" ? "on" : ""}"></span>` : ""}<button class="jdot ${s}" style="width:${d}px;height:${d}px" data-go="${cp.id}" title="Step ${cp.id}: ${cp.simple ? esc(cp.simple) + " · " : ""}${esc(STATUS[s])}" aria-label="Go to step ${cp.id}">${s === "passed" ? "✓" : cp.id}</button>`;
+  }).join("");
+  document.querySelectorAll("[data-go]").forEach((el) => el.onclick = () => { openIds.add(+el.dataset.go); render(); document.getElementById("step-" + el.dataset.go)?.scrollIntoView({ behavior: "smooth", block: "start" }); });
+
+  $("steps").innerHTML = cps.map((cp) => stepCard(cp, current?.id)).join("");
+  document.querySelectorAll("details.step").forEach((d) => d.ontoggle = () => { const id = +d.dataset.id; d.open ? openIds.add(id) : openIds.delete(id); });
+
+  const assumptions = plan.assumptions || [], later = plan.notes || [];
+  $("extra").innerHTML =
+    (assumptions.length ? `<div class="panel"><h2>Decisions made for you</h2><p class="muted" style="margin:0 0 6px;font-size:13px">Where the request didn't say, the plan picked these. Tell Claude if any are wrong.</p><ul>${assumptions.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>` : "") +
+    (later.length ? `<div class="panel"><h2>Left for later</h2><ul>${later.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>` : "");
+}
+
+function stepCard(cp, currentId) {
+  const s = stepState(cp, currentId), p = cp.plain || {};
+  const checks = CHECKS.map(([k, label]) => {
+    let st = gs(cp, k);
+    if (st === "na") return `<span class="chk na" title="This step has no screen to compare">${label}: no screen</span>`;
+    if (st === "pending" && s === "running" && activity(cp).startsWith(CHECKS.find(([kk]) => kk === k)[2])) st = "running";
+    const icon = { passed: "✓", failed: "✕", running: "…", pending: "○" }[st];
+    const t = tries(cp, k);
+    return `<span class="chk ${st}">${icon} ${label}${t ? ` · ${t} ${t === 1 ? "retry" : "retries"}` : ""}</span>`;
+  }).join("");
+
+  const problems = CHECKS.flatMap(([k, label]) => (cp.gates?.[k]?.findings || []).map((f) => `<div class="finding"><b>${label}:</b> ${esc(typeof f === "string" ? f : JSON.stringify(f))}</div>`)).join("");
+  const cpTests = tests ? ["unit", "api", "cli", "ui"].flatMap((l) => (tests.layers?.[l] || []).filter((t) => t.checkpoint === cp.id).map((t) => `<li><span class="mono">${l}</span> ${esc(t.case)}</li>`)).join("") : "";
+
+  return `<details class="step ${s} ${cp.id === currentId ? "current" : ""}" id="step-${cp.id}" data-id="${cp.id}" ${openIds.has(cp.id) ? "open" : ""}>
+    <summary>
+      <span class="num">${s === "passed" ? "✓" : cp.id}</span>
+      <span>
+        <span class="status">Step ${cp.id} · ${STATUS[s]}</span>
+        <div class="what">${esc(cp.simple || p.what || cp.goal || cp.title)}</div>
+        <div class="checks">${checks}</div>
+        <div class="more">Show more ▾</div>
+      </span>
+    </summary>
+    <div class="body">
+      ${cp.simple && p.what ? `<h3>What you get</h3><p>${esc(p.what)}</p>` : ""}
+      ${p.why ? `<h3>Why it matters</h3><p>${esc(p.why)}</p>` : ""}
+      ${p.check ? `<h3>How you can check it</h3><p>${esc(p.check)}</p>` : ""}
+      ${cp.ui?.prototype ? `<h3>Design to compare with</h3><p>${served ? `<a href="../../${esc(cp.ui.prototype)}" target="_blank" rel="noopener">Open the prototype</a>` : `<code>${esc(cp.ui.prototype)}</code>`}</p>` : ""}
+      ${problems ? `<h3>Problems being fixed</h3><p>The automatic checks found ${nProblems(cp)} ${nProblems(cp) === 1 ? "problem" : "problems"}. Claude is fixing ${nProblems(cp) === 1 ? "it" : "them"} by itself, so you don't need to do anything.</p>` : ""}
+      <details class="tech"><summary>Technical details</summary>
+        ${problems ? `<h3>Problems found</h3>${problems}` : ""}
+        <p><b>${esc(cp.title)}</b> · size ${esc(cp.size)}${cp.builds_on?.length ? ` · builds on step ${cp.builds_on.join(", ")}` : ""}</p>
+        ${cp.goal ? `<p>${esc(cp.goal)}</p>` : ""}
+        ${cp.acceptance?.length ? `<h3>Done when</h3><ul>${cp.acceptance.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+        ${cp.tasks?.length ? `<h3>Tasks</h3><ul>${cp.tasks.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+        ${cpTests ? `<h3>Tests</h3><ul>${cpTests}</ul>` : ""}
+        ${cp.ui ? `<h3>Screen</h3><p><code>${esc(cp.ui.route)}</code>${cp.ui.scope?.length ? ` · parts: ${cp.ui.scope.map(esc).join(", ")}` : ""}</p>` : ""}
+        ${cp.files?.length ? `<h3>Files</h3>${cp.files.map((f) => `<code>${esc(f)}</code>`).join("<br>")}` : ""}
+        ${cp.verify?.length ? `<h3>Check commands</h3>${cp.verify.map((v) => `<code class="cmd">${esc(v)}</code>`).join("")}` : ""}
+        ${plan.new_dependencies?.length && cp.id === 1 ? `<h3>New tools the feature needs</h3><ul>${plan.new_dependencies.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+      </details>
+    </div>
+  </details>`;
+}
+
+function load(text) {
+  if (text === lastText) return;
+  lastText = text;
+  try { plan = JSON.parse(text); } catch (e) { $("empty").hidden = false; return; }
+  $("empty").hidden = true; $("app").hidden = false;
+  render();
+}
+
+async function fetchText(url) { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.text(); }
+
+async function servedInit() {
+  let files = [];
+  try { files = [...(await fetchText("./")).matchAll(/href="([^"?/]+\.json)"/g)].map((m) => decodeURIComponent(m[1])); } catch {}
+  const slug = new URLSearchParams(location.search).get("plan") || files[0]?.replace(/\.json$/, "");
+  if (files.length > 1) {
+    $("picker").hidden = false;
+    $("picker").innerHTML = files.map((f) => `<option ${f === slug + ".json" ? "selected" : ""}>${esc(f.replace(/\.json$/, ""))}</option>`).join("");
+    $("picker").onchange = (e) => { location.search = "?plan=" + encodeURIComponent(e.target.value); };
+  }
+  if (!slug) { $("empty").hidden = false; return; }
+  const tick = async () => {
+    try { load(await fetchText(`./${slug}.json`)); $("live").className = "live"; $("live").textContent = "live"; }
+    catch { $("live").className = "live off"; $("live").textContent = "offline"; }
+    try { const t = await fetchText(`../test-plans/${slug}.json`); if (t !== lastTests) { lastTests = t; tests = JSON.parse(t); if (plan) render(); } } catch {}
+  };
+  await tick();
+  setInterval(tick, 3000);
+}
+
+function fileInit() {
+  $("empty").hidden = false;
+  const read = (f) => f && f.text().then(load);
+  $("file").onchange = (e) => read(e.target.files[0]);
+  addEventListener("dragover", (e) => { e.preventDefault(); $("empty").classList.add("over"); });
+  addEventListener("dragleave", () => $("empty").classList.remove("over"));
+  addEventListener("drop", (e) => { e.preventDefault(); $("empty").classList.remove("over"); read(e.dataTransfer.files[0]); });
+}
+
+served ? servedInit() : fileInit();
+</script>
+</body>
+</html>

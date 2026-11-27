@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./archive/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-archive.mjs\"",
+            "timeout": 10,
+            "statusMessage": "Checking archive guard"
+          }
+        ]
+      }
+    ]
+  }
+}

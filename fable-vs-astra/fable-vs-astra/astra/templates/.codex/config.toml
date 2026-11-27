@@ -1,0 +1,38 @@
+# ~/.codex/config.toml — starter for ChatGPT sign-in with GPT-6 Astra
+# Every key here is from the Codex config reference (learn.chatgpt.com, checked 2026-09-11).
+# Which values to set is a suggestion, not an OpenAI recommendation.
+# Project-level overrides go in <repo>/.codex/config.toml and apply only to trusted projects.
+
+model = "gpt-6-astra"
+# Codex's default effort for Astra is "low". "medium" is a better everyday baseline;
+# raise it per task with /model: low | medium | high | xhigh | max | ultra
+model_reasoning_effort = "medium"
+plan_mode_reasoning_effort = "high"
+# model_verbosity = "low"             # Astra supports this; the default is already low
+
+personality = "pragmatic"             # friendly | pragmatic | none
+
+approval_policy = "on-request"        # use "never" only for non-interactive runs; "untrusted" is no longer supported
+sandbox_mode = "workspace-write"      # read-only (default) | workspace-write | danger-full-access
+
+web_search = "cached"                 # cached (default) | indexed | live | disabled
+
+project_doc_max_bytes = 32768         # AGENTS.md budget (default)
+# project_doc_fallback_filenames = ["CLAUDE.md"]   # read CLAUDE.md where a directory has no AGENTS.md
+
+# service_tier = "fast"               # Fast tier uses Astra credits at 2.5x; requires [features] fast_mode, which is on by default
+
+[agents]
+# Subagents otherwise inherit Astra and spend credits at Astra's rate.
+default_subagent_model = "gpt-5.6-terra"
+default_subagent_reasoning_effort = "high"
+
+[features]
+# memories = true                                  # local memories, stored in ~/.codex/memories/
+# context_management.experimental_mode = true      # Plus/Pro on ChatGPT sign-in only: notes kept across context windows
+# fast_mode = true
+
+# [mcp_servers.context7]
+# command = "npx"
+# args = ["-y", "@upstash/context7-mcp"]
+# Every MCP server adds context to each message and uses allowance. Enable only what you use.

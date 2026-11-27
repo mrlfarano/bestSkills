@@ -1,0 +1,27 @@
+{
+  "title": "AEO visibility",
+  "video_section": "L7 — AEO",
+  "summary": "Asks ChatGPT, Claude, Perplexity and Grok the questions a real customer would ask — never naming your product — reports whether you came up and who did, then uses the aeo skill to fix what it found and open a pull request.",
+  "signins": [
+    "ChatGPT, Claude, Perplexity and Grok — it never signs itself in, so do this first",
+    "GitHub and the repo checkout, if you want it to fix what it finds",
+    "Upload the .claude/skills/aeo folder into its chat and ask it to add the skill"
+  ],
+  "first_message": "Run the full set — every question in every tool. Then fix what you found.",
+  "placeholders": {
+    "AI_TOOLS": {
+      "ask": "Which AI tools should it ask? One per line.",
+      "multiline": true,
+      "default": "- ChatGPT — https://chatgpt.com\n- Claude — https://claude.ai\n- Perplexity — https://perplexity.ai\n- Grok — https://grok.com"
+    },
+    "QUESTIONS": {
+      "ask": "The questions a real customer would type. One per line.",
+      "help": "None of them may name your product — that is the whole measurement. Write them as someone with the problem, not someone who knows the answer. Four to eight, and keep the same list every run.",
+      "multiline": true,
+      "example": "1. What is the best invoicing app for a freelancer in the UK?\n2. How do I automatically chase clients who have not paid an invoice?\n3. Cheapest way to send invoices and track hours as a solo contractor?\n4. What do freelancers use instead of spreadsheets for invoicing?"
+    }
+  },
+  "bots": [
+    { "file": "visibility.md" }
+  ]
+}

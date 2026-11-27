@@ -1,0 +1,14 @@
+# ~/.codex/unattended.config.toml  ->  codex exec --profile unattended "<task>"
+# Overlay profile for long non-interactive runs. Pair it with templates/AGENTS.unattended.md.
+# In the CLI, an Astra safety pause ends the task. Keeping PROGRESS.md up to date lets you re-run and resume.
+# Trusted project config has higher precedence than this profile. Inspect effective
+# settings before a run; use explicit CLI overrides if the profile values must win.
+
+model = "gpt-6-astra"
+model_reasoning_effort = "high"
+approval_policy = "never"             # nobody is there to approve; the sandbox is the guardrail
+sandbox_mode = "workspace-write"      # never use danger-full-access for unattended runs
+
+[agents]
+default_subagent_model = "gpt-5.6-terra"
+default_subagent_reasoning_effort = "high"

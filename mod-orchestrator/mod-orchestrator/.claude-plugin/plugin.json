@@ -1,0 +1,7 @@
+{
+  "name": "mod-orchestrator",
+  "version": "0.1.0",
+  "description": "Eight Claude Code mods running together as one plugin, plus /mods to list, discover, install, remove, enable, disable, configure and conflict-check them",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

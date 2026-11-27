@@ -1,0 +1,8 @@
+# ~/.codex/deep.config.toml  ->  codex --profile deep
+# Overlay profile for hard interactive work: architecture decisions, stubborn bugs, large migrations.
+# Profiles are separate files. Since Codex 0.134, legacy [profiles.x] tables in config.toml are rejected with migration guidance.
+
+model = "gpt-6-astra"
+model_reasoning_effort = "xhigh"      # use "max" for the very hardest single problems; "ultra" to split work across subagents
+plan_mode_reasoning_effort = "xhigh"
+approval_policy = "on-request"

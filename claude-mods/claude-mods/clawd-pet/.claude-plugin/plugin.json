@@ -1,0 +1,5 @@
+{
+  "name": "clawd-pet",
+  "version": "0.1.0",  "description": "Clawd lives above your prompt: wears a different hat every session, walks while Claude works, cheers when it's done, naps when you're away",
+  "types": "./types/index.d.ts"
+}

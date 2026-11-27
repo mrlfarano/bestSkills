@@ -1,0 +1,25 @@
+{
+  "title": "Churn hunter",
+  "video_section": "L5 — Churn",
+  "summary": "Creates a fresh account and goes through your product with no idea how it works, then reports every point where a new person would give up — with screenshots.",
+  "signins": [
+    "Nothing — this bot must start signed out, which is the whole point",
+    "If signup needs a real inbox, give it a throwaway address it can open in the browser"
+  ],
+  "first_message": "Go through the product as a brand new user. Report everywhere you would have quit.",
+  "placeholders": {
+    "SIGNUP_URL": {
+      "ask": "Where does a brand new person land?",
+      "default_from": "PRODUCT_URL"
+    },
+    "KNOWN_DROPOFFS": {
+      "ask": "Where does your data say people stop? One per line.",
+      "help": "Leave empty if you do not know — it will go and find them.",
+      "multiline": true,
+      "default": "unknown — find them yourself"
+    }
+  },
+  "bots": [
+    { "file": "churn-hunter.md" }
+  ]
+}

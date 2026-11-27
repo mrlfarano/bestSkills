@@ -1,0 +1,5 @@
+{
+  "name": "design-direction",
+  "version": "0.2.0",  "description": "Design-direction questions arrive as rendered SVG mockups you pick visually",
+  "types": "./types/index.d.ts"
+}

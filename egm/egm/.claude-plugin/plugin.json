@@ -1,0 +1,9 @@
+{
+  "name": "egm-lite",
+  "version": "0.1.0",
+  "description": "Lean Elephant-Goldfish Model: one-pass spec drafting, zero-context agent reviewers, agent-led triage. Humans only make the calls agents can't.",
+  "author": {
+    "name": "autometa"
+  },
+  "license": "Apache-2.0"
+}

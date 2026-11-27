@@ -1,0 +1,5 @@
+{
+  "name": "session-tracker",
+  "version": "0.2.0",  "description": "Tracks every Claude session in the same folder: what each was working on, what's in progress, what's next.",
+  "types": "./types/index.d.ts"
+}

@@ -1,0 +1,7 @@
+# Paths the protect-paths hook blocks Edit/Write/MultiEdit/NotebookEdit on.
+# One path per line, relative to the project root. A directory protects everything under it.
+# Mirror this list in CLAUDE.md so the plan accounts for it.
+# Examples (uncomment and edit):
+# migrations/
+# .github/workflows/
+# package-lock.json

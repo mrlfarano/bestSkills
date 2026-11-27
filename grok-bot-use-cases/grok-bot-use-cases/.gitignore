@@ -1,0 +1,7 @@
+# Your filled-in answers — has your inbox, dashboards and URLs in it.
+# config.example.json is the one that gets shared.
+config.json
+
+__pycache__/
+*.pyc
+.DS_Store

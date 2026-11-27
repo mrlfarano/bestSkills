@@ -1,0 +1,5 @@
+{
+  "name": "assumption-tracker",
+  "version": "0.2.0",
+  "description": "Claude logs the assumptions it makes while building; review them in a side panel and mark each right or wrong, with corrections sent back to Claude",  "types": "./types/index.d.ts"
+}

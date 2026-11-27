@@ -1,0 +1,15 @@
+{
+  "name": "claude-mods",
+  "owner": { "name": "claude-mods" },
+  "description": "Eight Claude Code mods: a pixel-art Clawd pet, assumption tracking, plain-language answers, visual design picks, an idea shelf, a prompt enhancer, and two session monitors.",
+  "plugins": [
+    { "name": "assumption-tracker", "source": "./assumption-tracker" },
+    { "name": "plain-talk", "source": "./basic-claude" },
+    { "name": "clawd-pet", "source": "./clawd-pet" },
+    { "name": "design-direction", "source": "./design-direction" },
+    { "name": "idea-shelf", "source": "./idea-shelf" },
+    { "name": "prompt-enhancer", "source": "./prompt-enhancer" },
+    { "name": "session-monitor", "source": "./session-monitor" },
+    { "name": "session-tracker", "source": "./session-tracker" }
+  ]
+}

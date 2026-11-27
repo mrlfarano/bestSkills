@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="icon" href="data:,">
+<!-- Fonts from the brief §7 Type: a Google Fonts <link>, or @font-face in styles.css for local files. -->
+{{FONT_LINKS}}
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- The stage is the video frame. Everything visible in the video lives inside it.
+     One child per beat, each with data-beat="<n>". Text is real DOM text. -->
+<div id="stage" data-video-root>
+{{BEATS}}
+</div>
+<script src="motion.js"></script>
+<!-- Modules run in document order, so video.js (which may import three.js etc. from
+     vendor/) always defines window.VIDEO before player.js starts. -->
+<script type="module" src="video.js"></script>
+<script type="module" src="player.js"></script>
+</body>
+</html>

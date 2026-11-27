@@ -1,0 +1,5 @@
+{
+  "name": "session-monitor",
+  "version": "0.2.0",  "description": "Side pane listing every running Claude Code session as working, waiting or done",
+  "types": "./types/index.d.ts"
+}

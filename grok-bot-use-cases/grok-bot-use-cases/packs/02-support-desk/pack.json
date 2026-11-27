@@ -1,0 +1,29 @@
+{
+  "title": "Support desk",
+  "video_section": "L4 — Support",
+  "summary": "Reads the unanswered support mail, reproduces each reported bug in the browser and checks the dashboards behind it, fixes what it confirmed and opens a pull request, then saves the reply as a draft. Never sends, never merges.",
+  "signins": [
+    "Gmail on the support inbox — or connect the Gmail plugin, which is easier",
+    "Your app, as an ordinary customer test account",
+    "Your billing dashboard, and your auth/database dashboard",
+    "GitHub, and clone the repo to the path you gave, so it can open pull requests"
+  ],
+  "first_message": "Work the inbox. Anything unanswered since Friday.",
+  "placeholders": {
+    "SUPPORT_INBOX": {
+      "ask": "Which inbox does support mail arrive in?",
+      "example": "support@sendbill.com, in the Gmail account signed in on this computer"
+    },
+    "BILLING_DASHBOARD": {
+      "ask": "Where do you check whether someone actually paid?",
+      "default": "Stripe, https://dashboard.stripe.com"
+    },
+    "AUTH_DASHBOARD": {
+      "ask": "Where do you check whether an account exists and how sign-in went?",
+      "default": "Supabase, https://supabase.com/dashboard — auth logs and the users table"
+    }
+  },
+  "bots": [
+    { "file": "support-desk.md" }
+  ]
+}

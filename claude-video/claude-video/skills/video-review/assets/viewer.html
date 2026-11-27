@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video review</title>
+<style>
+  :root {
+    --bg: #0e0f10; --panel: #161719; --raised: #1d1f22; --line: #2a2c30; --line-strong: #3a3d42;
+    --text: #ebe8e3; --muted: #8e9096; --faint: #5f6267;
+    --accent: #f0b54a; --accent-ink: #1a1408; --ok: #74c491; --warn: #e6a64c; --danger: #e86a60;
+    --radius: 6px; --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .45; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  .btn { height: 34px; padding: 0 14px; border-radius: var(--radius); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn.ghost { border: 1px solid var(--line-strong); }
+  .btn.ghost:hover:not(:disabled) { background: var(--raised); }
+  .btn.approve { border: 1px solid color-mix(in srgb, var(--ok) 55%, transparent); color: var(--ok); }
+  .btn.approve:hover:not(:disabled) { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .icon { width: 34px; height: 34px; border-radius: var(--radius); display: inline-grid; place-items: center; }
+  .icon:hover { background: var(--raised); }
+  .link { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; padding: 0; font-size: 13px; }
+  .link:hover { color: var(--text); }
+
+  /* layout */
+  .app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  header .title { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  header strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .meta { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  header .actions { display: flex; gap: 8px; }
+  main { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+
+  /* stage */
+  .stage-col { display: grid; grid-template-rows: 1fr auto auto auto; min-width: 0; min-height: 0; }
+  #stage { position: relative; min-height: 0; display: grid; place-items: center; padding: 16px; overflow: hidden; }
+  #frameBox { position: relative; background: #000; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+  #player { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; background: #000; }
+  #overlay { position: absolute; inset: 0; cursor: crosshair; touch-action: none; }
+  .box { position: absolute; border: 2px solid var(--accent); border-radius: 2px; pointer-events: none;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,.18); }
+  .box.draft { border-style: dashed; box-shadow: none; }
+  .box .tag { position: absolute; left: -2px; top: -22px; background: var(--accent); color: var(--accent-ink); font: 600 11px var(--mono); padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
+  #stageMsg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); pointer-events: none; }
+  #stageMsg pre { white-space: pre-wrap; text-align: left; color: var(--danger); font: 12px var(--mono); max-width: 70ch; }
+
+  .transport { display: flex; align-items: center; gap: 6px; padding: 8px 16px 4px; }
+  .transport .tc { font-size: 15px; margin-left: 6px; }
+  .transport .fr { color: var(--muted); font-size: 12px; margin-left: 8px; }
+  .transport .scene { color: var(--muted); font-size: 13px; margin-left: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .transport .spacer { flex: 1; }
+  .btn.comment { border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); }
+  .btn.comment:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+  /* timeline */
+  #timeline { padding: 6px 16px 4px; user-select: none; }
+  #scenes { position: relative; height: 20px; }
+  .scene-band { position: absolute; top: 0; height: 18px; border-left: 1px solid var(--line-strong); padding: 0 6px; font-size: 11px; color: var(--faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 18px; }
+  .scene-band.on { color: var(--text); }
+  #track { position: relative; height: 34px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); cursor: pointer; touch-action: none; }
+  #progress { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: var(--radius) 0 0 var(--radius); pointer-events: none; }
+  #playhead { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: var(--text); pointer-events: none; }
+  .marker { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent);
+    border: 2px solid var(--bg); cursor: pointer; }
+  .marker.sel { transform: scale(1.35); }
+  .marker.prev { background: transparent; border: 2px solid var(--muted); width: 10px; height: 10px; margin: -5px 0 0 -5px; cursor: pointer; }
+  #ruler { position: relative; height: 16px; font: 10px var(--mono); color: var(--faint); }
+  #ruler span { position: absolute; transform: translateX(-50%); top: 2px; }
+  .keys { padding: 4px 16px 12px; color: var(--faint); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+  /* sidebar */
+  aside { border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+  aside .scroll { overflow: auto; flex: 1; padding: 0 0 24px; }
+  aside h3 { margin: 0; padding: 16px 16px 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center; }
+  ul { list-style: none; margin: 0; padding: 0; }
+
+  #composer { margin: 12px; padding: 12px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 8px; background: var(--raised); display: grid; gap: 10px; }
+  #composer .head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  #composer textarea { width: 100%; min-height: 92px; resize: vertical; background: var(--bg); color: var(--text); border: 1px solid var(--line-strong);
+    border-radius: var(--radius); padding: 8px 10px; font: inherit; }
+  #composer textarea:focus { outline: none; border-color: var(--accent); }
+  #composer .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  #composer .row.end { justify-content: flex-end; }
+  #composer label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+  .chip { align-self: start; font: 12px var(--mono); padding: 2px 7px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line-strong); color: var(--text); }
+  button.chip:hover { border-color: var(--accent); }
+
+  .note { padding: 10px 16px; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: start; }
+  .note:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+  .note.sel { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .note .sub { grid-column: 2; color: var(--faint); font-size: 12px; }
+  .note .text { grid-column: 2; grid-row: 1; white-space: pre-wrap; word-break: break-word; cursor: text; }
+  .note .del { grid-column: 3; grid-row: 1; color: var(--faint); width: 24px; height: 24px; border-radius: 4px; }
+  .note .del:hover { color: var(--danger); background: var(--raised); }
+  .empty { padding: 4px 16px 0; color: var(--faint); font-size: 13px; }
+
+  .prev-item { padding: 10px 16px; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+  .prev-item .summary { white-space: pre-wrap; }
+  .prev-item .orig { grid-column: 2; color: var(--faint); font-size: 12px; }
+  .status { grid-column: 2; justify-self: start; font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+  .status.fixed, .status.changed { color: var(--ok); }
+  .status.skipped, .status.needs-input, .status.partial { color: var(--warn); }
+
+  /* dialogs */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; z-index: 10; padding: 16px; }
+  .dialog { width: min(440px, 100%); background: var(--raised); border: 1px solid var(--line-strong); border-radius: 10px; padding: 20px; display: grid; gap: 14px; }
+  .dialog h2 { margin: 0; font-size: 17px; }
+  .dialog p { margin: 0; color: var(--muted); }
+  .dialog .row { display: flex; justify-content: flex-end; gap: 8px; }
+  .done { text-align: center; max-width: 460px; display: grid; gap: 10px; }
+  .done h2 { margin: 0; font-size: 22px; }
+  .done p { margin: 0; color: var(--muted); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; grid-template-rows: minmax(320px, 60vh) auto; overflow: auto; }
+    aside { border-left: 0; border-top: 1px solid var(--line); }
+    header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title"><strong id="title">Video review</strong><span class="meta" id="meta"></span></div>
+    <div class="actions">
+      <button class="btn approve" id="approveBtn" title="Approve this version and render the final MP4">Approve &amp; render</button>
+      <button class="btn primary" id="sendBtn" disabled>Send notes</button>
+    </div>
+  </header>
+  <main>
+    <section class="stage-col">
+      <div id="stage">
+        <div id="frameBox">
+          <iframe id="player" src="/video/index.html?measure" tabindex="-1" title="Video"></iframe>
+          <div id="overlay"></div>
+        </div>
+        <div id="stageMsg">Loading the video…</div>
+      </div>
+      <div class="transport">
+        <button class="icon" id="playBtn" aria-label="Play">
+          <svg id="playIcon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>
+          <svg id="pauseIcon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" hidden><rect x="3.5" y="2.5" width="3" height="11" rx=".5"/><rect x="9.5" y="2.5" width="3" height="11" rx=".5"/></svg>
+        </button>
+        <button class="icon" id="prevF" aria-label="Previous frame"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M10.5 3 5 8l5.5 5z"/></svg></button>
+        <button class="icon" id="nextF" aria-label="Next frame"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 3 11 8l-5.5 5z"/></svg></button>
+        <span class="tc mono" id="tc">0:00.00</span>
+        <span class="fr mono" id="fr">f0</span>
+        <span class="scene" id="sceneName"></span>
+        <span class="spacer"></span>
+        <button class="icon" id="muteBtn" aria-label="Mute" title="Mute (M)" hidden>
+          <svg id="volOn" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 6h3l4-3v10L5 10H2z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+          <svg id="volOff" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" hidden><path d="M2 6h3l4-3v10L5 10H2z"/><path d="m11 6 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
+        <button class="btn comment" id="addBtn">Comment at this frame <kbd>C</kbd></button>
+      </div>
+      <div id="timeline">
+        <div id="scenes"></div>
+        <div id="track"><div id="progress"></div><div id="markers"></div><div id="playhead"></div></div>
+        <div id="ruler"></div>
+      </div>
+      <div class="keys">
+        <span><kbd>Space</kbd> play/pause</span><span><kbd>←</kbd><kbd>→</kbd> 1 frame</span><span><kbd>⇧</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 second</span>
+        <span><kbd>[</kbd><kbd>]</kbd> previous/next beat</span><span><kbd>M</kbd> mute</span><span>Drag on the video to mark an area</span>
+      </div>
+    </section>
+    <aside>
+      <div class="scroll">
+        <div id="composer" hidden>
+          <div class="head">Note at <button class="chip" id="cTime" title="Jump to this frame">0:00.00</button>
+            <button class="link" id="cResync">use current frame</button></div>
+          <textarea id="cText" placeholder="What should change here?"></textarea>
+          <div class="row">
+            <label><input type="checkbox" id="cWhole"> Whole video</label>
+            <span id="cRegion">Drag on the video to mark an area (optional)</span>
+            <button class="link" id="cClear" hidden>clear area</button>
+          </div>
+          <div class="row end">
+            <button class="btn ghost" id="cCancel">Cancel</button>
+            <button class="btn primary" id="cSave">Save note <kbd style="color:inherit;border-color:currentColor">⌘↵</kbd></button>
+          </div>
+        </div>
+        <section id="prevSec" hidden>
+          <h3><span id="prevTitle">Since last review</span></h3>
+          <ul id="prevList"></ul>
+        </section>
+        <section>
+          <h3><span>Notes this round</span><span id="count"></span></h3>
+          <ul id="notesList"></ul>
+          <p class="empty" id="empty">No notes yet. Pause where something should change and press <kbd>C</kbd>. If nothing needs changing, approve.</p>
+        </section>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="scrim" id="dialog" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <h2 id="dTitle"></h2>
+    <p id="dBody"></p>
+    <div class="row"><button class="btn ghost" id="dCancel">Keep reviewing</button><button class="btn primary" id="dOk"></button></div>
+  </div>
+</div>
+<div class="scrim" id="doneScrim" hidden><div class="done"><h2 id="doneTitle"></h2><p id="doneBody"></p></div></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const clientId = Math.random().toString(36).slice(2);
+  let round, fps = 30, last = 0, W = 0, H = 0, duration = 0, beats = [];
+  let api = null, frame = 0, scale = 1;   // api = the page's window.__video
+  let audio = null, music = null;
+  let notes = [];            // {key, frame|null, text, region|null}
+  let selected = null;       // note key
+  let composer = null;       // {key|null, frame, region, whole}
+  let previous = null;
+  let submitted = false;
+
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const tc = (f) => { if (f == null) return 'whole video'; const s = Math.floor(f / fps), ff = f - s * fps; return `${Math.floor(s / 60)}:${pad2(s % 60)}.${pad2(ff)}`; };
+  const beatAt = (f) => { const t = f / fps; return beats.find((b) => t >= b.start && t < b.end) || (t >= (beats.at(-1)?.start ?? Infinity) ? beats.at(-1) : null); };
+  const beatName = (b) => b ? `Beat ${b.id}${b.label ? ' · ' + b.label : ''}` : '';
+  const clampF = (f) => Math.max(0, Math.min(last, Math.round(f)));
+  const sorted = () => [...notes].sort((a, b) => (a.frame ?? -1) - (b.frame ?? -1));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+  // ---------- boot ----------
+  // The video is the video-build page opened with ?measure: stage at 1:1, top-left, no player chrome,
+  // and window.__video = {seek(t), frame, fps, frames, duration, width, height, beats} once VIDEO.ready resolves.
+  const pageErrors = [];
+  $('player').addEventListener('load', () => {
+    try { $('player').contentWindow.addEventListener('error', (e) => pageErrors.push(String(e.message || e.error))); } catch {}
+  });
+
+  fetch('/__review/state').then((r) => r.json()).then((s) => {
+    round = s.round;
+    previous = s.previous ? {...s.previous, notes: s.previousNotes?.notes || []} : null;
+    if (s.draft?.notes) notes = s.draft.notes.map((n, i) => ({...n, key: n.key || 'd' + i}));
+    if (!s.interactive) { $('sendBtn').hidden = true; $('approveBtn').hidden = true; }
+    $('meta').textContent = `Round ${round}`;
+    renderNotes();
+    waitForVideo();
+    setInterval(() => fetch(`/__review/ping?client=${clientId}`).catch(() => {}), 2000);
+  }).catch((e) => { $('stageMsg').innerHTML = `Couldn't reach the review server.<pre>${esc(e)}</pre>`; });
+
+  function waitForVideo() {
+    const t0 = Date.now();
+    const poll = () => {
+      const w = $('player').contentWindow;
+      let v = null;
+      try { v = w && w.__video; } catch {}
+      if (v) return init(w, v);
+      if (Date.now() - t0 > 30000) {
+        const err = pageErrors.join('\n') || 'The page loaded but window.__video never appeared (is VIDEO.ready stuck?).';
+        $('stageMsg').innerHTML = `The video didn't load. Tell Claude what this says:<pre>${esc(err)}</pre>`;
+        return;
+      }
+      setTimeout(poll, 120);
+    };
+    poll();
+  }
+
+  function init(w, v) {
+    api = v; fps = v.fps; last = v.frames - 1; W = v.width; H = v.height; duration = v.duration; beats = v.beats || [];
+    const title = (w.document.title || 'Video').trim();
+    document.title = `${title} · review round ${round}`;
+    $('title').textContent = title;
+    $('meta').textContent = `Round ${round} · ${W}×${H} · ${fps} fps · ${tc(v.frames)}`;
+    const iframe = $('player');
+    iframe.style.width = W + 'px'; iframe.style.height = H + 'px';
+    const m = w.VIDEO && w.VIDEO.music;
+    if (m && m.src) {
+      music = {offset: 0, volume: 1, ...m};
+      audio = new Audio(new URL(m.src, w.location.href).href);
+      audio.preload = 'auto';
+      audio.volume = Math.min(1, music.volume);
+      $('muteBtn').hidden = false;
+    }
+    buildBeats(); buildRuler(); renderNotes(); renderPrev(); layout();
+    new ResizeObserver(layout).observe($('stage'));
+    $('stageMsg').hidden = true;
+    api.seek(0); frame = 0; updateTime();
+  }
+
+  function layout() {
+    const st = $('stage');
+    const aw = st.clientWidth - 32, ah = st.clientHeight - 32;
+    if (!W || aw <= 0 || ah <= 0) return;
+    scale = Math.min(aw / W, ah / H);
+    $('frameBox').style.width = W * scale + 'px';
+    $('frameBox').style.height = H * scale + 'px';
+    $('player').style.transform = `scale(${scale})`;
+    drawBoxes();
+  }
+
+  // ---------- playback (same clock rules as video-build's player: the music is the master clock) ----------
+  let playing = false, clockT = 0, wallStart = 0;
+  const toFrame = (t) => Math.min(last, Math.max(0, Math.floor(t * fps + 1e-6)));
+  const audioCovers = (t) => audio && !audio.error && (!audio.duration || t + music.offset < audio.duration);
+  function draw(f) { frame = f; api.seek(f / fps); updateTime(); }
+  function syncAudio(t) {
+    if (!audio) return;
+    if (audioCovers(t)) { audio.currentTime = t + music.offset; if (playing) audio.play().catch(() => {}); }
+    else audio.pause();
+  }
+  function play() {
+    if (!api || playing) return;
+    if (frame >= last) draw(0);
+    playing = true; setPlayIcon();
+    clockT = frame / fps; wallStart = performance.now();
+    syncAudio(clockT);
+    requestAnimationFrame(tick);
+  }
+  function pause() {
+    if (!playing) return;
+    playing = false; setPlayIcon();
+    if (audio) audio.pause();
+  }
+  function tick() {
+    if (!playing) return;
+    let t;
+    if (audio && !audio.paused && !audio.ended) t = audio.currentTime - music.offset;
+    else t = clockT + (performance.now() - wallStart) / 1000;
+    clockT = t; wallStart = performance.now();
+    if (t >= duration) { draw(last); pause(); return; }
+    const f = toFrame(t);
+    if (f !== frame) draw(f);
+    requestAnimationFrame(tick);
+  }
+  function setPlayIcon() { $('playIcon').hidden = playing; $('pauseIcon').hidden = !playing; }
+  function updateTime() {
+    $('tc').textContent = tc(frame);
+    $('fr').textContent = `f${frame}`;
+    const b = beatAt(frame);
+    $('sceneName').textContent = beatName(b);
+    document.querySelectorAll('.scene-band').forEach((el) => el.classList.toggle('on', !!b && el.dataset.id === String(b.id)));
+    const pct = (frame / Math.max(1, last)) * 100;
+    $('playhead').style.left = pct + '%';
+    $('progress').style.width = pct + '%';
+    drawBoxes();
+  }
+  const seek = (f) => {
+    if (!api) return;
+    draw(clampF(f));
+    if (playing) { clockT = frame / fps; wallStart = performance.now(); syncAudio(clockT); }
+  };
+  const toggle = () => (playing ? pause() : play());
+  const toggleMute = () => {
+    if (!audio) return;
+    audio.muted = !audio.muted;
+    $('volOn').hidden = audio.muted; $('volOff').hidden = !audio.muted;
+  };
+
+  $('playBtn').onclick = toggle;
+  $('prevF').onclick = () => { pause(); seek(frame - 1); };
+  $('nextF').onclick = () => { pause(); seek(frame + 1); };
+  $('muteBtn').onclick = toggleMute;
+
+  // ---------- timeline ----------
+  function buildBeats() {
+    const box = $('scenes');
+    box.innerHTML = '';
+    for (const b of beats) {
+      const el = document.createElement('div');
+      el.className = 'scene-band';
+      el.dataset.id = String(b.id);
+      el.style.left = (b.start / duration) * 100 + '%';
+      el.style.width = ((b.end - b.start) / duration) * 100 + '%';
+      el.textContent = b.label ? `${b.id} ${b.label}` : String(b.id);
+      el.title = `${beatName(b)} · ${tc(toFrame(b.start))}–${tc(toFrame(b.end))}`;
+      box.appendChild(el);
+    }
+    if (!beats.length) box.style.height = '4px';
+  }
+  function buildRuler() {
+    const secs = duration;
+    const step = [1, 2, 5, 10, 15, 30, 60, 120].find((s) => secs / s <= 12) || 300;
+    const r = $('ruler');
+    r.innerHTML = '';
+    for (let s = 0; s <= secs; s += step) {
+      const sp = document.createElement('span');
+      sp.style.left = ((s * fps) / (last || 1)) * 100 + '%';
+      sp.textContent = `${Math.floor(s / 60)}:${pad2(s % 60)}`;
+      if (s === 0) sp.style.transform = 'none';
+      else if (s * fps >= last) sp.style.transform = 'translateX(-100%)';
+      r.appendChild(sp);
+    }
+  }
+  const track = $('track');
+  let scrubbing = false;
+  const frameFromX = (x) => { const r = track.getBoundingClientRect(); return clampF(((x - r.left) / r.width) * last); };
+  track.addEventListener('pointerdown', (e) => {
+    if (e.target.classList.contains('marker')) return;
+    scrubbing = true; track.setPointerCapture(e.pointerId); pause(); seek(frameFromX(e.clientX));
+  });
+  track.addEventListener('pointermove', (e) => { if (scrubbing) seek(frameFromX(e.clientX)); });
+  track.addEventListener('pointerup', () => { scrubbing = false; });
+
+  function renderMarkers() {
+    const m = $('markers');
+    m.innerHTML = '';
+    for (const n of notes) {
+      if (n.frame == null) continue;
+      const d = document.createElement('div');
+      d.className = 'marker' + (n.key === selected ? ' sel' : '');
+      d.style.left = (n.frame / (last || 1)) * 100 + '%';
+      d.title = `${tc(n.frame)} · ${n.text}`;
+      d.onclick = (e) => { e.stopPropagation(); selectNote(n.key); };
+      m.appendChild(d);
+    }
+    for (const it of previous?.items || []) {
+      if (it.frame == null) continue;
+      const d = document.createElement('div');
+      d.className = 'marker prev';
+      d.style.left = (it.frame / (last || 1)) * 100 + '%';
+      d.title = `Last round · ${tc(it.frame)} · ${it.summary || it.note || ''}`;
+      d.onclick = (e) => { e.stopPropagation(); pause(); seek(it.frame); };
+      m.appendChild(d);
+    }
+  }
+
+  // ---------- overlay: areas ----------
+  const overlay = $('overlay');
+  let drag = null;
+  const toComp = (e) => { const r = overlay.getBoundingClientRect();
+    return {x: Math.max(0, Math.min(W, (e.clientX - r.left) / scale)), y: Math.max(0, Math.min(H, (e.clientY - r.top) / scale))}; };
+  overlay.addEventListener('pointerdown', (e) => {
+    overlay.setPointerCapture(e.pointerId);
+    drag = {start: toComp(e), moved: false, sx: e.clientX, sy: e.clientY};
+  });
+  overlay.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    if (!drag.moved) { drag.moved = true; pause(); if (!composer) openComposer({frame}); if (composer.whole) setWhole(false); }
+    const p = toComp(e);
+    composer.region = {x: Math.min(p.x, drag.start.x), y: Math.min(p.y, drag.start.y), w: Math.abs(p.x - drag.start.x), h: Math.abs(p.y - drag.start.y)};
+    syncComposer(); drawBoxes();
+  });
+  overlay.addEventListener('pointerup', () => {
+    if (drag && !drag.moved) toggle();
+    else if (drag && composer?.region && (composer.region.w < 8 || composer.region.h < 8)) { composer.region = null; syncComposer(); drawBoxes(); }
+    drag = null;
+    if (composer) $('cText').focus();
+  });
+
+  function drawBoxes() {
+    overlay.innerHTML = '';
+    const add = (r, cls, label) => {
+      const b = document.createElement('div');
+      b.className = 'box ' + cls;
+      Object.assign(b.style, {left: r.x * scale + 'px', top: r.y * scale + 'px', width: r.w * scale + 'px', height: r.h * scale + 'px'});
+      if (label) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = label; b.appendChild(t); }
+      overlay.appendChild(b);
+    };
+    if (composer) { if (composer.region) add(composer.region, 'draft'); return; }
+    const order = sorted();
+    for (const n of order) if (n.region && n.frame === frame) add(n.region, '', '#' + (order.indexOf(n) + 1));
+  }
+
+  // ---------- composer ----------
+  function openComposer({key = null, frame: f = frame, region = null, text = '', whole = false} = {}) {
+    pause();
+    composer = {key, frame: f, region, whole};
+    $('composer').hidden = false;
+    $('cText').value = text;
+    syncComposer(); drawBoxes();
+    $('composer').scrollIntoView({block: 'nearest'});
+    $('cText').focus();
+  }
+  function syncComposer() {
+    if (!composer) return;
+    $('cTime').textContent = composer.whole ? 'whole video' : tc(composer.frame);
+    $('cTime').disabled = composer.whole;
+    $('cResync').hidden = composer.whole || composer.frame === frame;
+    $('cWhole').checked = composer.whole;
+    $('cRegion').textContent = composer.whole ? '' : composer.region
+      ? `Area ${Math.round(composer.region.w)}×${Math.round(composer.region.h)} marked` : 'Drag on the video to mark an area (optional)';
+    $('cClear').hidden = !composer.region || composer.whole;
+    $('cSave').disabled = !$('cText').value.trim();
+  }
+  function setWhole(v) { composer.whole = v; if (v) composer.region = null; syncComposer(); drawBoxes(); }
+  function closeComposer() {
+    composer = null; $('composer').hidden = true; drawBoxes();
+    if (document.activeElement && $('composer').contains(document.activeElement)) document.activeElement.blur();
+  }
+  function saveComposer() {
+    const text = $('cText').value.trim();
+    if (!composer || !text) return;
+    const data = {frame: composer.whole ? null : composer.frame, region: composer.whole ? null : roundRegion(composer.region), text};
+    if (composer.key) Object.assign(notes.find((n) => n.key === composer.key), data);
+    else notes.push({key: 'k' + Date.now().toString(36), ...data});
+    closeComposer(); renderNotes(); saveDraft();
+  }
+  const roundRegion = (r) => r ? {x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h)} : null;
+  // keep the composer's region visible while a moved playhead hides it
+  setInterval(() => { if (composer) $('cResync').hidden = composer.whole || composer.frame === frame; }, 250);
+
+  $('addBtn').onclick = () => openComposer({frame});
+  $('cCancel').onclick = closeComposer;
+  $('cSave').onclick = saveComposer;
+  $('cText').oninput = syncComposer;
+  $('cWhole').onchange = (e) => setWhole(e.target.checked);
+  $('cClear').onclick = () => { composer.region = null; syncComposer(); drawBoxes(); };
+  $('cResync').onclick = () => { composer.frame = frame; syncComposer(); };
+  $('cTime').onclick = () => { if (composer && !composer.whole) seek(composer.frame); };
+
+  // ---------- notes list ----------
+  function renderNotes() {
+    const list = $('notesList');
+    list.innerHTML = '';
+    const order = sorted();
+    order.forEach((n, i) => {
+      const li = document.createElement('li');
+      li.className = 'note' + (n.key === selected ? ' sel' : '');
+      const b = n.frame == null || !api ? null : beatAt(n.frame);
+      li.innerHTML = `<button class="chip">${esc(tc(n.frame))}</button><div class="text"></div><button class="del" aria-label="Delete note" title="Delete">✕</button>
+        <div class="sub">#${i + 1}${b ? ' · ' + esc(beatName(b)) : ''}${n.region ? ' · area marked' : ''}</div>`;
+      li.querySelector('.text').textContent = n.text;
+      li.querySelector('.chip').onclick = () => selectNote(n.key);
+      li.querySelector('.text').onclick = () => { selectNote(n.key); openComposer({key: n.key, frame: n.frame ?? frame, region: n.region, text: n.text, whole: n.frame == null}); };
+      li.querySelector('.del').onclick = () => { notes = notes.filter((x) => x.key !== n.key); if (composer?.key === n.key) closeComposer(); renderNotes(); saveDraft(); };
+      list.appendChild(li);
+    });
+    $('empty').hidden = notes.length > 0;
+    $('count').textContent = notes.length ? notes.length : '';
+    $('sendBtn').disabled = notes.length === 0;
+    $('sendBtn').textContent = notes.length ? `Send ${notes.length} note${notes.length > 1 ? 's' : ''}` : 'Send notes';
+    $('approveBtn').disabled = notes.length > 0;
+    $('approveBtn').title = notes.length ? 'Remove or send your notes first. Approving means nothing needs to change.' : 'Approve this version and render the final MP4';
+    renderMarkers(); drawBoxes();
+  }
+  function selectNote(key) {
+    selected = key;
+    const n = notes.find((x) => x.key === key);
+    if (n && n.frame != null) { pause(); seek(n.frame); }
+    renderNotes();
+  }
+
+  function renderPrev() {
+    if (!previous || !(previous.items || []).length) return;
+    $('prevSec').hidden = false;
+    $('prevTitle').textContent = `Changed since round ${previous.round ?? round - 1}`;
+    const list = $('prevList');
+    for (const it of previous.items) {
+      const li = document.createElement('li');
+      li.className = 'prev-item';
+      const orig = it.note || previous.notes.find((n) => n.id === it.noteId)?.text || '';
+      const status = (it.status || 'changed').toLowerCase();
+      li.innerHTML = `<button class="chip">${esc(tc(it.frame ?? null))}</button><div class="summary"></div>
+        <span class="status ${esc(status)}">${esc(status.replace('-', ' '))}</span>${orig ? '<div class="orig"></div>' : ''}`;
+      li.querySelector('.summary').textContent = it.summary || '';
+      if (orig) li.querySelector('.orig').textContent = `You wrote: ${orig}`;
+      li.querySelector('.chip').onclick = () => { if (it.frame != null) { pause(); seek(it.frame); } };
+      list.appendChild(li);
+    }
+  }
+
+  // ---------- draft + submit ----------
+  let draftTimer = 0;
+  function saveDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => fetch('/__review/draft', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({notes: notes.map(({key, frame, region, text}) => ({key, frame, region, text}))})}).catch(() => {}), 300);
+  }
+
+  let dialogAction = null;
+  function ask(title, body, okLabel, action) {
+    $('dTitle').textContent = title; $('dBody').textContent = body; $('dOk').textContent = okLabel;
+    dialogAction = action; $('dialog').hidden = false; $('dOk').focus();
+  }
+  $('dCancel').onclick = () => { $('dialog').hidden = true; };
+  $('dOk').onclick = () => { $('dialog').hidden = true; dialogAction && dialogAction(); };
+
+  $('sendBtn').onclick = () => {
+    if (composer && $('cText').value.trim()) saveComposer();
+    pause();
+    ask(`Send ${notes.length} note${notes.length > 1 ? 's' : ''}?`,
+      `Claude will work through all of them, then reopen this viewer as round ${round + 1} so you can check the changes. Nothing is rendered yet.`,
+      'Send notes', () => submit('changes'));
+  };
+  $('approveBtn').onclick = () => {
+    pause();
+    ask('Approve and render?', 'This version is final. Claude will render the MP4 now.', 'Approve & render', () => submit('approve'));
+  };
+
+  function submit(decision) {
+    fetch('/__review/submit', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({decision, fps, width: W, height: H, duration, beats: beats.map(({id, label, start, end}) => ({id, label, start, end})),
+        notes: notes.map(({frame, region, text}) => ({frame, region, text}))})})
+      .then((r) => r.json()).then((j) => {
+        if (!j.ok) throw new Error(j.error || 'submit failed');
+        submitted = true;
+        pause();
+        $('doneScrim').hidden = false;
+        if (j.decision === 'approve') {
+          $('doneTitle').textContent = 'Approved';
+          $('doneBody').textContent = 'Claude is rendering the final MP4. You can close this tab.';
+        } else {
+          $('doneTitle').textContent = `${j.count} note${j.count > 1 ? 's' : ''} sent`;
+          $('doneBody').textContent = `Claude is working through them. Keep this tab open: it reloads as round ${round + 1} when the changes are ready.`;
+          waitForNextRound();
+        }
+      }).catch((e) => alert('Could not send: ' + e.message + '\nYour notes are saved as a draft.'));
+  }
+  function waitForNextRound() {
+    const poll = () => fetch(`/__review/ping?client=${clientId}&waiting=1`).then((r) => r.json())
+      .then((j) => { if (j.round > round && j.accepting) location.reload(); else setTimeout(poll, 1500); })
+      .catch(() => setTimeout(poll, 1500));
+    setTimeout(poll, 1500);
+  }
+
+  // ---------- keyboard ----------
+  document.addEventListener('keydown', (e) => {
+    if (submitted || !$('dialog').hidden) { if (e.key === 'Escape') $('dialog').hidden = true; return; }
+    const typing = e.target.matches('textarea, input');
+    if (typing) {
+      if (e.key === 'Escape') { e.preventDefault(); closeComposer(); }
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveComposer(); }
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === ' ') { e.preventDefault(); toggle(); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); pause(); seek(frame - (e.shiftKey ? fps : 1)); }
+    else if (k === 'ArrowRight') { e.preventDefault(); pause(); seek(frame + (e.shiftKey ? fps : 1)); }
+    else if (k === 'Home') { pause(); seek(0); }
+    else if (k === 'End') { pause(); seek(last); }
+    else if (k === 'c' || k === 'C' || k === 'n' || k === 'N') { e.preventDefault(); openComposer({frame}); }
+    else if (k === 'Escape' && composer) closeComposer();
+    else if (k === 'm' || k === 'M') toggleMute();
+    else if (k === '[' || k === ']') {
+      const t = frame / fps;
+      const b = k === ']' ? beats.find((x) => x.start > t + 1e-6) : beats.filter((x) => x.start < t - 1e-6).at(-1);
+      if (b) { pause(); seek(toFrame(b.start)); }
+    }
+  });
+})();
+</script>
+</body>
+</html>

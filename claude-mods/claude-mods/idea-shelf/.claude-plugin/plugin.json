@@ -1,0 +1,5 @@
+{
+  "name": "idea-shelf",
+  "version": "0.2.0",  "description": "Shelve side ideas mid-task with /idea (Claude shelves its own too), send them to Claude later with one click",
+  "types": "./types/index.d.ts"
+}

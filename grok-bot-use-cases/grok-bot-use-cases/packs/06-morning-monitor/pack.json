@@ -1,0 +1,44 @@
+{
+  "title": "Morning monitor",
+  "video_section": "L8 — Monitoring",
+  "summary": "One brief every morning across payments, analytics, errors, deploys, pull requests, the database, the inbox and the live app — with a link or a screenshot for every line.",
+  "signins": [
+    "Every dashboard you named, on the bot's screen, before the first run",
+    "The live app as an ordinary customer, so it can do the main thing a customer does"
+  ],
+  "first_message": "Run the morning brief. Then set it as a routine in the Grok Bot app so it runs before you start work.",
+  "placeholders": {
+    "BILLING_DASHBOARD": {
+      "ask": "Payments dashboard?",
+      "default": "Stripe, https://dashboard.stripe.com"
+    },
+    "ANALYTICS_TOOL": {
+      "ask": "Analytics?",
+      "default": "Plausible, https://plausible.io"
+    },
+    "ERROR_TOOL": {
+      "ask": "Error tracking?",
+      "default": "Sentry, https://sentry.io"
+    },
+    "HOST_TOOL": {
+      "ask": "Where do you deploy?",
+      "default": "Vercel, https://vercel.com"
+    },
+    "DATABASE_TOOL": {
+      "ask": "Database dashboard?",
+      "default": "Supabase, https://supabase.com/dashboard"
+    },
+    "SUPPORT_INBOX": {
+      "ask": "Support inbox?",
+      "example": "support@sendbill.com in Gmail"
+    },
+    "EXTRA_DASHBOARDS": {
+      "ask": "Anything else it should open every morning? One per line.",
+      "multiline": true,
+      "default": "NONE"
+    }
+  },
+  "bots": [
+    { "file": "monitor.md" }
+  ]
+}

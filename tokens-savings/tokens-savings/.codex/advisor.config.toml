@@ -1,0 +1,14 @@
+# Advisor profile — run a whole Codex session on the advisor model.
+#
+# Codex only reads profile files from CODEX_HOME, so this copy is inert where it
+# sits. To use it, either:
+#   cp .codex/advisor.config.toml "${CODEX_HOME:-$HOME/.codex}/advisor.config.toml"
+# then `codex --profile advisor`; or run Codex with CODEX_HOME pointed at this
+# directory:
+#   CODEX_HOME="$PWD/.codex" codex --profile advisor
+#
+# The per-call model pin in .codex/skills/advisor/SKILL.md does not depend on
+# this file and works as-is.
+
+model = "gpt-5.6-sol"
+model_reasoning_effort = "high"

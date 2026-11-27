@@ -1,0 +1,36 @@
+{
+  "_readme": "Questions shared by every pack. install.py only asks for the ones the packs you picked actually use.",
+
+  "PRODUCT_NAME": {
+    "ask": "What is your product called?",
+    "example": "Sendbill"
+  },
+  "PRODUCT_URL": {
+    "ask": "What is its URL?",
+    "example": "https://sendbill.com"
+  },
+  "COMPANY_NAME": {
+    "ask": "Company name?",
+    "default_from": "PRODUCT_NAME"
+  },
+  "PRODUCT_PITCH": {
+    "ask": "In two or three plain sentences: what is it, who is it for, what does it cost?",
+    "help": "The bots repeat this to themselves before every job, so plain and specific beats polished.",
+    "example": "Sendbill is an invoicing app for freelancers. You add a client, log your hours against them, and it turns those hours into an invoice you can send. It chases the client when they do not pay. Twelve pounds a month, free for your first three clients.",
+    "multiline": true
+  },
+  "CORE_JOB": {
+    "ask": "The one thing a new user must reach for your product to have worked?",
+    "help": "Growth and the churn bot both measure everything against this, so pick the real finish line.",
+    "example": "sign up, add a first client, log some hours, and send one invoice"
+  },
+  "REPO_URL": {
+    "ask": "Your repo URL?",
+    "example": "https://github.com/yourorg/yourrepo"
+  },
+  "REPO_PATH": {
+    "ask": "Where is that repo checked out on the bot's computer?",
+    "help": "It opens pull requests from here. Clone it there before the first run.",
+    "default": "/workspace/repo"
+  }
+}

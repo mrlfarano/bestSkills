@@ -1,0 +1,26 @@
+{
+  "title": "Competitor watch",
+  "video_section": "L6 — Competitor analytics",
+  "summary": "Opens your competitors' actual products rather than their marketing pages, reports how the experience compares to yours, and — because it stays signed in — tells you what changed since last time.",
+  "signins": [
+    "An account on each competitor you want it to see properly — free tier or trial is fine",
+    "Your own product, so it compares against something real rather than remembered"
+  ],
+  "first_message": "Full sweep — every competitor. Then tell me what changed since last time.",
+  "placeholders": {
+    "COMPETITORS": {
+      "ask": "Who are your competitors? One per line: name, URL, and whether you have an account.",
+      "help": "Be honest about the ones you cannot get into — it labels those instead of guessing.",
+      "multiline": true,
+      "example": "- Wave — https://waveapps.com — free account signed in\n- FreshBooks — https://freshbooks.com — trial account signed in\n- Invoice Ninja — https://invoiceninja.com — no account, marketing site only"
+    },
+    "WATCH_FOR": {
+      "ask": "Which parts of their products do you actually care about?",
+      "help": "Without this you get a survey. With it you get an answer.",
+      "example": "how they chase an unpaid invoice, what their first run asks for, and anything they charge extra for"
+    }
+  },
+  "bots": [
+    { "file": "competitor-watch.md" }
+  ]
+}

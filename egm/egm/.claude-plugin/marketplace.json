@@ -1,0 +1,13 @@
+{
+  "name": "egm-lite",
+  "owner": {
+    "name": "autometa"
+  },
+  "plugins": [
+    {
+      "name": "egm-lite",
+      "source": "./",
+      "description": "Lean Elephant-Goldfish Model: spec, agent review, drift check."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Multi-role tester",
+  "video_section": "L3 — Multi-role tester",
+  "summary": "One bot per user role drives your app from its own screen; a lead bot assigns the work, checks the backend when a result looks wrong, and writes one verdict.",
+  "signins": [
+    "Your app, once per role, each in its own browser profile — one account per role",
+    "Your backend dashboard, on the Test Lead's screen, so it can check what really happened"
+  ],
+  "first_message": "Send the group: Test https://your-preview-url — full sweep, all three roles.",
+  "placeholders": {
+    "ROLE_A": {
+      "ask": "Name your least privileged role.",
+      "help": "Whatever your app calls it — the one that should see the least.",
+      "example": "Customer"
+    },
+    "ROLE_A_CAN": {
+      "ask": "What must that role be able to reach?",
+      "example": "see and edit only their own invoices and their own clients"
+    },
+    "ROLE_A_CANNOT": {
+      "ask": "What must it never reach?",
+      "example": "another customer's invoices, the admin area, the user list"
+    },
+    "ROLE_B": {
+      "ask": "Name your middle role.",
+      "help": "The one that inherits permissions by accident most often.",
+      "example": "Team member"
+    },
+    "ROLE_B_CAN": {
+      "ask": "What must it be able to reach?",
+      "example": "every invoice belonging to their team"
+    },
+    "ROLE_B_CANNOT": {
+      "ask": "What must it never reach?",
+      "example": "the billing page, another team's clients"
+    },
+    "ROLE_C": {
+      "ask": "Name your privileged role.",
+      "example": "Admin"
+    },
+    "ROLE_C_CAN": {
+      "ask": "What must it be able to reach?",
+      "example": "every account, every invoice, the user list, and billing for any customer"
+    },
+    "ROLE_C_CANNOT": {
+      "ask": "What limits still apply to it?",
+      "example": "nothing that runs shell commands, nothing that emails real customers"
+    },
+    "WORKFLOWS": {
+      "ask": "The steps every role walks. One per line.",
+      "help": "Same steps for everyone — the right answer differs by role. Include at least one 'open it directly by URL', because hidden is not blocked.",
+      "multiline": true,
+      "example": "1. Sign up and land on the home screen\n2. Create an invoice\n3. Open somebody else's invoice by editing the URL\n4. Open the admin area directly by URL\n5. Change the account plan\n6. Export data"
+    },
+    "TEST_ACCOUNTS": {
+      "ask": "How does each tester get in?",
+      "default": "each role has its own account, already signed in on this computer in its own browser profile; ask a human to sign in again if a session has expired"
+    },
+    "BACKEND_DASHBOARD": {
+      "ask": "Where should the lead check what really happened?",
+      "example": "the Supabase dashboard at https://supabase.com/dashboard — table editor and auth logs"
+    }
+  },
+  "bots": [
+    { "file": "test-lead.md" },
+    { "file": "role-tester-a.md" },
+    { "file": "role-tester-b.md" },
+    { "file": "role-tester-c.md" }
+  ],
+  "group": {
+    "file": "group.md",
+    "members": [
+      "test-lead.md",
+      "role-tester-a.md",
+      "role-tester-b.md",
+      "role-tester-c.md"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "mod-orchestrator",
+  "owner": { "name": "mod-orchestrator" },
+  "description": "One plugin that runs several Claude Code mods at once, with a /mods manager.",
+  "plugins": [
+    {
+      "name": "mod-orchestrator",
+      "source": "./",
+      "description": "Eight Claude Code mods running together as one plugin, plus /mods to manage them"
+    }
+  ]
+}

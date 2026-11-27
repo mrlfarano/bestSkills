@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/checks/**)",
+      "Edit(/score.mjs)",
+      "Edit(/approve-checks.mjs)",
+      "Edit(/.scores/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/loop-kit/**)",
+      "Edit(/vitest.config.*)",
+      "Edit(/jest.config.*)",
+      "Edit(/pytest.ini)",
+      "Edit(/conftest.py)"
+    ]
+  }
+}

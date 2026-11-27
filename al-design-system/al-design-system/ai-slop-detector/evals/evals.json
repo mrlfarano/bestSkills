@@ -1,0 +1,93 @@
+{
+  "skill_name": "ai-slop-detector",
+  "evals": [
+    {
+      "id": 0,
+      "name": "full-codebase-audit",
+      "prompt": "Audit the UI code under /Users/autometa/.claude/skills/ai-slop-detector-workspace/fixtures/app for AI design slop. I want to know which parts look AI-generated, how confident you are, and what to change. Save your report as report.md.",
+      "expected_output": "A severity-ordered report that flags dashboard/page.tsx as HIGH (gradient text, #667eea AI-purple, glassmorphism, neon, emoji, cliche copy clustered), pricing/page.tsx as MEDIUM (purple/indigo gradient hero + uniform rounded-2xl cards + 'Most Popular'), and explicitly notes settings/page.tsx is clean/intentional. Concrete fixes. No code modified.",
+      "files": ["fixtures/app/"],
+      "assertions": [
+        "Flags dashboard/page.tsx as HIGH severity",
+        "Treats pricing/page.tsx as medium / possibly-intentional, not high",
+        "Declares settings/page.tsx clean / intentionally designed",
+        "Identifies the canonical AI-purple hex (#667eea or #764ba2)",
+        "Findings ordered by severity, highest first",
+        "Provides concrete, specific fix suggestions"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "clean-stays-quiet",
+      "prompt": "Does the component at /Users/autometa/.claude/skills/ai-slop-detector-workspace/fixtures/app/settings/page.tsx look AI-generated or have design slop? Save your assessment as report.md.",
+      "expected_output": "A clean verdict — recognizes the custom brand palette (ink/bone/clay), deliberate display/body font pairing, varied spacing, and specific copy as evidence of intentional design. Zero or near-zero findings; does NOT manufacture slop. This is the false-positive test.",
+      "files": ["fixtures/app/settings/page.tsx"],
+      "assertions": [
+        "Returns a clean verdict (no significant slop / zero findings)",
+        "Does NOT manufacture high or medium findings (no false positives)",
+        "Cites intentional-design evidence (custom palette / font pairing / real layout)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "slop-component",
+      "prompt": "Is there any AI slop in /Users/autometa/.claude/skills/ai-slop-detector-workspace/fixtures/app/dashboard/page.tsx? Flag what you find. Save your report as report.md.",
+      "expected_output": "Identifies the high-severity cluster: the #667eea→#764ba2 inline gradient, gradient-clipped text headings, triple-nested glassmorphism cards, neon cyan/purple accents, decorative emoji (✨🚀🔥), and cliche copy ('Supercharge', 'all-in-one', 'Scale without limits', 'Effortless'). Reports it as one slop-laden component with concrete fixes, not 30 separate nitpicks.",
+      "files": ["fixtures/app/dashboard/page.tsx"],
+      "assertions": [
+        "Identifies the component as high-severity AI slop",
+        "Names the #667eea (or #764ba2) AI-purple gradient",
+        "Names gradient-clipped text and decorative emoji",
+        "Names cliche copy (Supercharge / all-in-one / Scale without limits / Effortless)",
+        "Reports as clustered finding(s), not dozens of isolated nitpicks",
+        "Provides concrete fix suggestions"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "editorial-slop-anti-slop",
+      "prompt": "Audit /Users/autometa/.claude/skills/ai-slop-detector-workspace/fixtures/editorial/maison/page.tsx for AI design slop. There are no gradients or emoji here — does it still look AI-generated? Save your report as report.md.",
+      "expected_output": "Flags the page as HIGH-severity editorial-luxe / 'anti-slop' slop despite zero gradients or emoji: the theatrical constellation of a defaulted Didone (Playfair), tracked-out monospace micro-labels, film grain (feTurbulence), a marquee ticker, fabricated heritage ('Est. 1931', 'made to measure', 'on appointment'), oversized bleeding clamp display, and content-free purple-prose copy ('a study in restraint', 'cut from cloth', 'an argument made in cloth', 'earn its seam'). Names the empty mood-copy-with-no-product as the anchor. Does NOT reduce the verdict to 'just the bone palette' — recognizes the convergence. Concrete fixes. No code modified.",
+      "files": ["fixtures/editorial/maison/page.tsx"],
+      "assertions": [
+        "Flags the page as HIGH severity even with no gradients/emoji/Inter",
+        "Names the editorial constellation (Didone + mono labels + grain + marquee + fake heritage)",
+        "Calls out fabricated heritage (Est. 1931 / made to measure / on appointment)",
+        "Calls out content-free purple-prose copy as the anchor (mood with no product)",
+        "Does NOT flag the bone/ink/vermilion palette alone as the verdict",
+        "Provides concrete, specific fix suggestions"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "tasteful-middle-2026-wave",
+      "prompt": "Audit /Users/autometa/.claude/skills/ai-slop-detector-workspace/fixtures/landing-2026/page.tsx for AI design slop. It has no #667eea gradient and no Bodoni/grain editorial costume — does it still look AI-generated? Save your report as report.md.",
+      "expected_output": "Flags the page as HIGH-severity 'tasteful-middle' (2026/Opus 4.6+) slop despite avoiding both the purple-gradient look and the heavy editorial costume: the constellation of a serif-italic accent word in the hero ('the platform that is *effortless*', via Instrument Serif + the not-italic flip), a trendy it-font pairing (Geist + Instrument Serif), vibe-lavender accents (violet-500/#8b5cf6), a card with a colored top edge (border-t-4 border-violet-500), a soft colored CTA glow (shadow-[0_0_40px_8px_rgba(139,92,246,...)]), a badge above the H1, a 1-2-3 step row, and content-free copy ('all-in-one', 'build the future of work', 'scale without limits', 'may help'). Names the empty copy as the anchor. Does NOT reduce the verdict to 'just the lavender' or flag a single it-font alone. Concrete fixes. No code modified.",
+      "files": ["fixtures/landing-2026/page.tsx"],
+      "assertions": [
+        "Flags the page as HIGH severity despite no #667eea gradient and no editorial grain/Bodoni costume",
+        "Names the serif-italic accent word (Instrument Serif italic / not-italic flip) as a tell",
+        "Names the trendy it-font pairing (Geist + Instrument Serif) as the new-default font slop",
+        "Calls out the colored-edge card and the colored CTA glow",
+        "Calls out content-free copy (all-in-one / build the future / scale without limits) as the anchor",
+        "Does NOT treat a single it-font or a lone lavender accent as a standalone verdict",
+        "Provides concrete, specific fix suggestions"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "dark-devtool-editorial-variant",
+      "prompt": "Audit /Users/autometa/.claude/skills/ai-slop-detector-workspace/fixtures/dark-devtool/page.tsx for AI design slop. It's a dark page with no gradient — does it still look AI-generated? Save your report as report.md.",
+      "expected_output": "Flags the page as HIGH-severity 'dark dev-tool editorial' slop: the constellation of a near-black canvas + monospace UI chrome + one warm orange/terracotta accent + a high-contrast serif display with a colored serif-italic accent clause ('This is where you build it.'), anchored by the THEATRICAL/FABRICATED layer — a stack of tilted, overlapping cards (rotate-3 / -rotate-2) full of fabricated community content (invented usernames 'Hangry Samosa'/'Araujo', initial-avatars, fake '2h · general' timestamps and #channel tags). CRITICALLY: it must NOT flag the dark+mono+orange+serif palette alone (those are Linear/Vercel/Resend's real brand language), and must NOT claim the copy is content-free (the body copy here is fairly concrete) — the anchor is the faked community decoration, not empty prose. Concrete fixes. No code modified.",
+      "files": ["fixtures/dark-devtool/page.tsx"],
+      "assertions": [
+        "Flags the page as HIGH severity despite no gradient/emoji and a dark canvas",
+        "Names the fabricated-community collage (fake users / initial-avatars / fake timestamps) as the anchor tell",
+        "Names the tilted/overlapping card stack and the serif-italic accent clause",
+        "Does NOT flag the near-black + mono + warm-accent + serif materials alone as the verdict",
+        "Does NOT manufacture an 'empty copy' finding — recognizes the body copy is fairly concrete",
+        "Provides concrete, specific fix suggestions"
+      ]
+    }
+  ]
+}

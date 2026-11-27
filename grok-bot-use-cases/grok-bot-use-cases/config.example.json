@@ -1,0 +1,58 @@
+{
+  "_readme": [
+    "You probably do not need this file. Run `python3 install.py` and it asks you",
+    "these questions instead, skipping the ones your chosen packs do not use.",
+    "",
+    "This is the hand-editing route: copy to config.json and fill in the CHANGE MEs.",
+    "Only questions with no sensible default appear here — everything else (the",
+    "dashboards, the AI tools, the workspace path) is filled in for you from the",
+    "defaults in shared.json and each pack.json. Override any of those by adding",
+    "the key here.",
+    "",
+    "Delete the blocks for packs you are not installing."
+  ],
+
+  "product": {
+    "PRODUCT_NAME": "CHANGE ME — e.g. Sendbill",
+    "PRODUCT_URL": "CHANGE ME — e.g. https://sendbill.com",
+    "PRODUCT_PITCH": "CHANGE ME — two or three plain sentences: what it is, who it is for, what it costs. The bots repeat this to themselves before every job. Example: 'Sendbill is an invoicing app for freelancers. You add a client, log your hours against them, and it turns those hours into an invoice you can send. It chases the client when they do not pay. Twelve pounds a month, free for your first three clients.'",
+    "CORE_JOB": "CHANGE ME — the one thing a new user must reach for the product to have worked, e.g. 'sign up, add a first client, log some hours, and send one invoice'",
+    "REPO_URL": "CHANGE ME — e.g. https://github.com/yourorg/yourrepo",
+    "REPO_PATH": "/workspace/repo"
+  },
+
+  "01-multi-role-tester": {
+    "ROLE_A": "CHANGE ME — your least privileged role, e.g. Customer",
+    "ROLE_A_CAN": "CHANGE ME — e.g. see and edit only their own invoices and their own clients",
+    "ROLE_A_CANNOT": "CHANGE ME — e.g. another customer's invoices, the admin area, the user list",
+
+    "ROLE_B": "CHANGE ME — your middle role, e.g. Team member",
+    "ROLE_B_CAN": "CHANGE ME",
+    "ROLE_B_CANNOT": "CHANGE ME",
+
+    "ROLE_C": "CHANGE ME — your privileged role, e.g. Admin",
+    "ROLE_C_CAN": "CHANGE ME — e.g. every account, every invoice, the user list, billing for any customer",
+    "ROLE_C_CANNOT": "CHANGE ME — the limits that still apply, e.g. nothing that emails real customers",
+
+    "WORKFLOWS": "CHANGE ME — the steps every role walks, one per line. Same steps for everyone; the right answer differs by role. Include at least one 'open it directly by URL', because hidden is not blocked.\n1. Sign up and land on the home screen\n2. Create an invoice\n3. Open somebody else's invoice by editing the URL\n4. Open the admin area directly by URL\n5. Change the account plan",
+
+    "BACKEND_DASHBOARD": "CHANGE ME — where the lead checks what really happened, e.g. the Supabase dashboard at https://supabase.com/dashboard, table editor and auth logs"
+  },
+
+  "02-support-desk": {
+    "SUPPORT_INBOX": "CHANGE ME — e.g. support@sendbill.com, in the Gmail account signed in on this computer"
+  },
+
+  "04-competitor-watch": {
+    "COMPETITORS": "CHANGE ME — one per line: name, URL, and whether you have an account.\n- Wave — https://waveapps.com — free account signed in\n- FreshBooks — https://freshbooks.com — trial account signed in\n- Invoice Ninja — https://invoiceninja.com — no account, marketing site only",
+    "WATCH_FOR": "CHANGE ME — the parts of their products you care about, e.g. how they chase an unpaid invoice, what their first run asks for, and anything they charge extra for"
+  },
+
+  "05-aeo-visibility": {
+    "QUESTIONS": "CHANGE ME — the questions a real customer would type, none of which name your product. Four to eight, and keep the same list every run.\n1. What is the best invoicing app for a freelancer in the UK?\n2. How do I automatically chase clients who have not paid an invoice?\n3. Cheapest way to send invoices and track hours as a solo contractor?\n4. What do freelancers use instead of spreadsheets for invoicing?"
+  },
+
+  "06-morning-monitor": {
+    "SUPPORT_INBOX": "CHANGE ME — e.g. support@sendbill.com in Gmail"
+  }
+}

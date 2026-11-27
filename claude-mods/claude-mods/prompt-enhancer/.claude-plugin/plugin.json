@@ -1,0 +1,5 @@
+{
+  "name": "prompt-enhancer",
+  "version": "0.2.0",  "description": "Rewrites a vague draft into a specific prompt using the project's CLAUDE.md and installed skills; Send submits it.",
+  "types": "./types/index.d.ts"
+}

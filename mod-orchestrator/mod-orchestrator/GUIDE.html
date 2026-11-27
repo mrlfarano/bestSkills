@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mod Orchestrator Guide</title>
+<meta name="description" content="How to install and use Mod Orchestrator: eight Claude Code mods in one plugin, and the /mods menu to manage them and find more.">
+<style>
+:root {
+  --bg: #faf9f5;
+  --fg: #1f1e1b;
+  --muted: #5f5d57;
+  --line: #e4e1d8;
+  --card: #ffffff;
+  --accent: #c15f3c;
+  --accent-soft: #f6e6dd;
+  --code-bg: #f1efe8;
+  --note-bg: #eef4fb;
+  --note-line: #9cc0e6;
+  --warn-bg: #fdf3dc;
+  --warn-line: #e5c26b;
+  --term-bg: #1d1c1a;
+  --term-fg: #ece9e1;
+  --term-dim: #8f8b82;
+  --term-line: #3a3833;
+  --term-accent: #e08a66;
+  --term-on: #7fd18b;
+  --term-warn: #f0c75e;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #181715;
+    --fg: #ece9e1;
+    --muted: #a8a49b;
+    --line: #34322d;
+    --card: #211f1c;
+    --accent: #e08a66;
+    --accent-soft: #3a2a22;
+    --code-bg: #2a2824;
+    --note-bg: #1d2633;
+    --note-line: #3f6087;
+    --warn-bg: #2f2817;
+    --warn-line: #7a6326;
+    --term-bg: #11100f;
+    --term-line: #34322d;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #181715;
+  --fg: #ece9e1;
+  --muted: #a8a49b;
+  --line: #34322d;
+  --card: #211f1c;
+  --accent: #e08a66;
+  --accent-soft: #3a2a22;
+  --code-bg: #2a2824;
+  --note-bg: #1d2633;
+  --note-line: #3f6087;
+  --warn-bg: #2f2817;
+  --warn-line: #7a6326;
+  --term-bg: #11100f;
+  --term-line: #34322d;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+code, kbd, pre, .pane { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 5px; font-size: .88em; overflow-wrap: anywhere; }
+kbd {
+  display: inline-block; min-width: 1.6em; padding: 0 .45em; text-align: center;
+  background: var(--card); border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 6px; font-size: .82em; line-height: 1.7;
+}
+
+.layout { max-width: 1160px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 960px) { .layout { grid-template-columns: 220px minmax(0, 1fr); padding: 0 32px; } }
+
+/* Contents */
+nav.toc { padding-top: 24px; }
+@media (min-width: 960px) { nav.toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 40px 0 24px; } }
+nav.toc details { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 10px 14px; }
+@media (min-width: 960px) { nav.toc details { border: 0; background: none; padding: 0; } nav.toc summary { pointer-events: none; } nav.toc summary::marker, nav.toc summary::-webkit-details-marker { display: none; content: ""; } }
+nav.toc summary { cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); list-style-position: inside; }
+nav.toc ol { list-style: none; margin: 10px 0 0; padding: 0; }
+nav.toc li a { display: block; padding: 5px 10px; margin-left: -10px; border-radius: 7px; color: var(--muted); text-decoration: none; font-size: 14.5px; }
+nav.toc li a:hover { color: var(--fg); background: var(--code-bg); }
+nav.toc li a.here { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+nav.toc li.sub a { padding-left: 22px; font-size: 13.5px; }
+
+main { min-width: 0; padding: 24px 0 80px; }
+@media (min-width: 960px) { main { padding-top: 40px; } }
+
+header.hero { padding-bottom: 28px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 13.5px; }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 2px 10px; }
+h1 { font-size: clamp(32px, 6vw, 46px); line-height: 1.1; letter-spacing: -.02em; margin: 14px 0 12px; }
+.lede { font-size: 19px; color: var(--muted); max-width: 46em; margin: 0; }
+.theme { margin-left: auto; font: inherit; font-size: 13px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+
+section { padding-top: 44px; }
+h2 { font-size: 27px; letter-spacing: -.01em; line-height: 1.25; margin: 0 0 12px; }
+h3 { font-size: 19px; margin: 30px 0 8px; }
+h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 6px; }
+p, li { max-width: 46em; }
+ul, ol { padding-left: 1.3em; }
+li { margin: 4px 0; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; }
+.steps > li { counter-increment: step; position: relative; padding-left: 46px; margin: 18px 0; max-width: none; }
+.steps > li::before {
+  content: counter(step); position: absolute; left: 0; top: 0;
+  width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: 15px;
+}
+
+/* Commands to copy */
+.cmd { position: relative; background: var(--term-bg); color: var(--term-fg); border-radius: 10px; margin: 10px 0; }
+.cmd pre { margin: 0; padding: 14px 16px; padding-right: 76px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
+.cmd .copy {
+  position: absolute; top: 9px; right: 9px; font: 12px/1 -apple-system, system-ui, sans-serif;
+  color: var(--term-fg); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+  border-radius: 6px; padding: 6px 9px; cursor: pointer;
+}
+.cmd .copy:hover { background: rgba(255,255,255,.16); }
+
+/* Pictures of the terminal */
+figure { margin: 18px 0 22px; }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+.pane {
+  background: var(--term-bg); color: var(--term-fg); border: 1px solid var(--term-line);
+  border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.55;
+  overflow-x: auto; box-shadow: var(--shadow); position: relative;
+}
+.pane .l { white-space: pre; min-height: 1.55em; }
+.pane .x { position: absolute; top: 8px; right: 12px; color: var(--term-dim); }
+.pane .d { color: var(--term-dim); }
+.pane .a { color: var(--term-accent); font-weight: 700; }
+.pane .b { font-weight: 700; }
+.pane .g { color: var(--term-on); }
+.pane .w { color: var(--term-warn); }
+.pane .t { background: var(--term-fg); color: var(--term-bg); font-weight: 700; }
+.pane .sep { border-top: 1px solid var(--term-line); margin: 8px -16px; }
+
+/* Tables */
+.table { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); }
+td code { white-space: nowrap; }
+
+/* Mod cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 18px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); text-decoration: none; color: inherit; display: block; }
+.card:hover { border-color: var(--accent); }
+.card b { display: block; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 14.5px; color: var(--accent); }
+.card span { display: block; color: var(--muted); font-size: 14.5px; margin: 4px 0 8px; line-height: 1.5; }
+.card code { font-size: 12.5px; }
+
+.mod { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 30px; }
+.mod h3 { margin-top: 18px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 18px; }
+.mod .what { font-size: 17px; }
+
+.note, .warn { border-left: 4px solid var(--note-line); background: var(--note-bg); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 16px 0; max-width: 50em; }
+.warn { border-left-color: var(--warn-line); background: var(--warn-bg); }
+.note p, .warn p { margin: 0; }
+.note p + p, .warn p + p { margin-top: 8px; }
+
+dl.faq dt { font-weight: 650; margin-top: 18px; }
+dl.faq dd { margin: 4px 0 0; color: var(--fg); max-width: 46em; }
+
+footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <details open>
+    <summary>Contents</summary>
+    <ol>
+      <li><a href="#what">What you get</a></li>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#menu">The /mods menu</a></li>
+      <li><a href="#discover">Finding more mods</a></li>
+      <li><a href="#mods">The eight mods</a></li>
+      <li class="sub"><a href="#assumption-tracker">assumption-tracker</a></li>
+      <li class="sub"><a href="#plain-talk">plain-talk</a></li>
+      <li class="sub"><a href="#clawd-pet">clawd-pet</a></li>
+      <li class="sub"><a href="#design-direction">design-direction</a></li>
+      <li class="sub"><a href="#idea-shelf">idea-shelf</a></li>
+      <li class="sub"><a href="#prompt-enhancer">prompt-enhancer</a></li>
+      <li class="sub"><a href="#session-monitor">session-monitor</a></li>
+      <li class="sub"><a href="#session-tracker">session-tracker</a></li>
+      <li><a href="#together">How they work together</a></li>
+      <li><a href="#settings">Settings</a></li>
+      <li><a href="#commands">Typed commands</a></li>
+      <li><a href="#privacy">Privacy and cost</a></li>
+      <li><a href="#help">If something's wrong</a></li>
+      <li><a href="#update">Update and uninstall</a></li>
+      <li><a href="#dev">For developers</a></li>
+    </ol>
+  </details>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">
+    <span class="chip">Claude Code plugin</span>
+    <span class="chip">Version 0.1.0</span>
+    <span class="chip">MIT license</span>
+    <span class="chip">Claude Code 2.1.300 or later</span>
+    <button class="theme" type="button" id="theme">Dark mode</button>
+  </div>
+  <h1>Mod Orchestrator</h1>
+  <p class="lede">Eight Claude Code mods in one plugin, all running at once, plus <code>/mods</code>: a menu to turn them on and off, change their settings, and find and install more mods.</p>
+</header>
+
+<section id="what">
+  <h2><span class="n">1</span>What you get</h2>
+  <p>A <b>mod</b> is a small add-on that changes how Claude Code looks or behaves: a row above the prompt, a side panel, a new slash command, extra instructions for Claude. Normally you install each one separately. Mod Orchestrator bundles eight of them so they're installed together, share the screen without fighting, and can each be turned off on their own.</p>
+  <div class="cards">
+    <a class="card" href="#assumption-tracker"><b>assumption-tracker</b><span>Claude logs every guess it makes. You mark each one right or wrong; corrections become rules for the project.</span><code>/assumptions</code></a>
+    <a class="card" href="#plain-talk"><b>plain-talk</b><span>Plain, self-contained answers. Each answer is checked, and a confusing one is rewritten once.</span><code>/plain</code></a>
+    <a class="card" href="#clawd-pet"><b>clawd-pet</b><span>A pixel-art Clawd above the prompt, with a new hat each session. It paces while Claude works.</span><code>/clawd</code></a>
+    <a class="card" href="#design-direction"><b>design-direction</b><span>Design questions come as drawn mockups you pick from, or mix. Your picks are remembered.</span><code>ask for a design</code></a>
+    <a class="card" href="#idea-shelf"><b>idea-shelf</b><span>You and Claude shelve side ideas mid-task, and you're nudged when one fits.</span><code>/idea &lt;text&gt;</code></a>
+    <a class="card" href="#prompt-enhancer"><b>prompt-enhancer</b><span>Rewrites a rough prompt into a specific one, and learns how you edit its rewrites.</span><code>/enhance &lt;draft&gt;</code></a>
+    <a class="card" href="#session-monitor"><b>session-monitor</b><span>Every running Claude session on your computer, with jump and reply.</span><code>/monitor</code></a>
+    <a class="card" href="#session-tracker"><b>session-tracker</b><span>The other sessions in this folder, with a warning when two edit the same file.</span><code>/tracker</code></a>
+  </div>
+</section>
+
+<section id="install">
+  <h2><span class="n">2</span>Install</h2>
+  <p>You need <b>Claude Code 2.1.300 or later</b>. To see your version, run <code>claude --version</code> in a terminal; <code>claude update</code> updates it. Mod Orchestrator was built and tested on macOS. One mod, design-direction, also needs <code>python3</code>, which macOS usually has.</p>
+  <ol class="steps">
+    <li>
+      <b>Unzip it somewhere it can stay.</b> Double-click <code>mod-orchestrator.zip</code> and move the <code>mod-orchestrator</code> folder into your home folder, so its path is <code>~/mod-orchestrator</code>. Claude Code reads the plugin from this folder every time, so don't delete or move it later.
+    </li>
+    <li>
+      <b>Tell Claude Code about it.</b> Open a terminal and run these two lines. The first adds the folder as a <i>marketplace</i> (a place Claude Code can install plugins from); the second installs the plugin from it.
+      <div class="cmd"><pre>claude plugin marketplace add ~/mod-orchestrator
+claude plugin install mod-orchestrator@mod-orchestrator</pre></div>
+      If you put the folder somewhere else, use that path in the first line instead of <code>~/mod-orchestrator</code>.
+    </li>
+    <li>
+      <b>Start Claude Code and open the menu.</b> Start <code>claude</code> as usual (in a session that was already open, type <code>/reload-plugins</code> first). Then type:
+      <div class="cmd"><pre>/mods</pre></div>
+      The Mod Manager opens. All eight mods start turned on.
+    </li>
+  </ol>
+  <div class="note">
+    <p><b>Just want to try it?</b> <code>claude --plugin-dir ~/mod-orchestrator</code> starts one session with the plugin loaded, without installing anything. Quitting unloads it.</p>
+  </div>
+</section>
+
+<section id="menu">
+  <h2><span class="n">3</span>The /mods menu</h2>
+  <p>Type <code>/mods</code> and the Mod Manager opens below the conversation. It's laid out like Claude Code's own <code>/plugin</code> screen: three tabs, a search box, and a list with a <b>❯</b> pointer. The bottom line always says which keys work, and the line above it says what the pointed item does.</p>
+
+  <figure>
+    <div class="pane" role="img" aria-label="The Installed tab of the Mod Manager">
+      <span class="x">✕</span>
+      <div class="l"><span class="a">Mods</span>  <span class="t"> 1 Installed </span>   2 Discover    3 Check </div>
+      <div class="l d">8 of 8 mods on · settings: ~/.claude/mod-orchestrator/mods.json</div>
+      <div class="l"><span class="d">⌕: type to search your mods</span> <span class="d">⏎ open</span></div>
+      <div class="l d">  Bundled in Mod Orchestrator</div>
+      <div class="l"><span class="a">❯</span> <span class="g">●</span> <span class="b">assumption-tracker</span> <span class="d">· 0.2.0 · on</span></div>
+      <div class="l">  <span class="g">●</span> plain-talk <span class="d">· 0.3.0 · on</span></div>
+      <div class="l">  <span class="g">●</span> clawd-pet <span class="d">· 0.1.0 · on</span></div>
+      <div class="l">  <span class="g">●</span> design-direction <span class="d">· 0.2.0 · on</span></div>
+      <div class="l">  <span class="g">●</span> idea-shelf <span class="d">· 0.2.0 · on</span></div>
+      <div class="l">  <span class="g">●</span> prompt-enhancer <span class="d">· 0.2.0 · on</span></div>
+      <div class="l">  <span class="g">●</span> session-monitor <span class="d">· 0.2.0 · on</span></div>
+      <div class="l">  <span class="g">●</span> session-tracker <span class="d">· 0.2.0 · on</span></div>
+      <div class="l d">  Other plugins · Claude Code's own</div>
+      <div class="l">  <span class="g">●</span> frontend-design@claude-plugins-official <span class="d">· ea10b213686c · on</span></div>
+      <div class="l">  ○ token-weather-usage@anthropic-plugin-directory <span class="d">· 3.10.7 · off</span></div>
+      <div class="l">Claude logs the assumptions it makes while building; review them in a side panel…</div>
+      <div class="l d">↑↓ move · Enter open · Space on/off · 1 2 3 tabs · type to search · Esc close</div>
+    </div>
+    <figcaption>The Installed tab. ● means on, ○ means off. Your other plugins are listed under "Other plugins".</figcaption>
+  </figure>
+
+  <h3>Keys</h3>
+  <div class="table"><table>
+    <tr><th>Key</th><th>What it does</th></tr>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move the ❯ pointer (<kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> do the same)</td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>Open what the pointer is on, or do it</td></tr>
+    <tr><td>Typing</td><td>Search</td></tr>
+    <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Switch tabs (when the search box is empty)</td></tr>
+    <tr><td><kbd>Space</kbd></td><td>Turn the pointed mod on or off (when the search box is empty)</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Go back, clear the search, or close the menu</td></tr>
+  </table></div>
+  <p>While the menu is open, <kbd>←</kbd> and <kbd>→</kbd> stay inside it, so they never send your conversation to the background by accident. Tabs switch with 1, 2 and 3 instead.</p>
+
+  <div class="warn">
+    <p><b>The arrow keys bring back old prompts instead of moving the pointer?</b> The typing box at the bottom has the keyboard (a mouse click in the window can do that). The menu's last line then says so. Press <kbd>ctrl</kbd>+<kbd>x</kbd>, then <kbd>Tab</kbd>, to give the keyboard back to the menu. <kbd>ctrl</kbd>+<kbd>x</kbd>, then <kbd>x</kbd>, closes it.</p>
+  </div>
+
+  <h3>The three tabs</h3>
+  <ul>
+    <li><b>1 Installed:</b> the eight bundled mods and your other plugins. Open one to turn it on or off, check it for conflicts, remove it, or change its settings.</li>
+    <li><b>2 Discover:</b> more mods you can install, from an online catalogue. See <a href="#discover">Finding more mods</a>.</li>
+    <li><b>3 Check:</b> one line, "Run the check". It looks at every mod that's on and tells you, in plain words, whether any of them clash.</li>
+  </ul>
+
+  <h3>A mod's page</h3>
+  <p>Press <kbd>Enter</kbd> on a mod to open its page. A bundled mod's page shows what it adds and its settings. On a setting, <kbd>Enter</kbd> flips an on/off value or steps to the next choice; for a text or number setting, type the new value and press <kbd>Enter</kbd>. Every change is saved at once.</p>
+  <figure>
+    <div class="pane" role="img" aria-label="The plain-talk page in the Mod Manager">
+      <span class="x">✕</span>
+      <div class="l"><span class="d">← Mods ·</span> <span class="g">●</span> <span class="b">plain-talk</span> <span class="d">· 0.3.0 · on</span></div>
+      <div class="l">Plain, complete, self-contained answers from Claude, with a session status line and an</div>
+      <div class="l">alert when a session needs you.</div>
+      <div class="l d">Adds /plain</div>
+      <div class="l"><span class="d">⌕: Search all mods…</span> <span class="d">⏎ choose</span></div>
+      <div class="l"><span class="a">❯</span> <span class="b">Turn off</span></div>
+      <div class="l">  Check for conflicts</div>
+      <div class="l">  Remove</div>
+      <div class="l d">  Settings · saved as soon as you change one</div>
+      <div class="l">  level: beginner</div>
+      <div class="l">  alertAfterSeconds: 30</div>
+      <div class="l">  sound: on</div>
+      <div class="l">  ← Back to the list</div>
+      <div class="l">Turns plain-talk off. It stays installed; turn it back on any time.</div>
+      <div class="l d">↑↓ move · Enter choose · type to search · Esc back</div>
+    </div>
+    <figcaption>A bundled mod's page, with its settings at the bottom.</figcaption>
+  </figure>
+</section>
+
+<section id="discover">
+  <h2><span class="n">4</span>Finding more mods</h2>
+  <p>The <b>Discover</b> tab (press <kbd>2</kbd>) lists mods made by other people, from the community catalogue <a href="https://github.com/karanb192/awesome-claude-code-mods">awesome-claude-code-mods</a>. It shows mods only, not every Claude Code plugin.</p>
+  <ul>
+    <li>Mods that are also in <b>Anthropic's plugin directory</b> come first. Then come the community's mods, most-starred first on GitHub (each project's best mod before its others, so one big project can't fill the list).</li>
+    <li>Each line shows the stars, the author, and the furthest the mod can reach: "draws only", "reads your files", "runs programs", "uses the internet" and so on.</li>
+    <li>Only mods that passed Claude Code's own checker, aren't abandoned, and can be installed are listed.</li>
+    <li>Mods you already have stay in the list, marked "installed, on" or "installed, off". Opening one takes you to where you turn it on or off.</li>
+    <li>Type to search: <code>weather</code>, <code>review</code>, <code>git</code>…</li>
+  </ul>
+
+  <figure>
+    <div class="pane" role="img" aria-label="The Discover tab">
+      <span class="x">✕</span>
+      <div class="l"><span class="a">Mods</span>   1 Installed  <span class="t"> 2 Discover </span>   3 Check </div>
+      <div class="l d">8 of 8 mods on · settings: ~/.claude/mod-orchestrator/mods.json</div>
+      <div class="l"><span class="d">⌕: type to search mods, e.g. review</span> <span class="d">⏎ view</span></div>
+      <div class="l d">  In Anthropic's plugin directory · 59</div>
+      <div class="l"><span class="a">❯</span> ○ <span class="b">code-modernization</span> <span class="d">· ★ 38K · by Anthropic · changes files, acts in your conversation</span></div>
+      <div class="l">  ○ human-in-the-loop <span class="d">· ★ 28 · by Tzafrir Rehan · acts in your conversation</span></div>
+      <div class="l">  ○ desktop-statusline <span class="d">· ★ 15 · by George Liu · runs programs</span></div>
+      <div class="l">  <span class="g">●</span> token-weather-usage <span class="d">· ★ 12 · by Eric Cologni · installed, on</span></div>
+      <div class="l d">  Community mods · 3,254 · from awesome-claude-code-mods, 2026-10-15</div>
+      <div class="l">  ○ token-weather <span class="d">· ★ 247 · by Hamza Zafar · runs programs</span></div>
+      <div class="l">  ○ squad-chat <span class="d">· ★ 6 · by chrisluo5311 · uses the internet</span></div>
+      <div class="l d">  ↓ more</div>
+      <div class="l">Guided modernization for any legacy codebase: start with /modernize, get an assessment…</div>
+      <div class="l d">↑↓ move · Enter view · 1 2 3 tabs · type to search · Esc close</div>
+    </div>
+    <figcaption>Discover. The numbers and mods change as the catalogue is updated.</figcaption>
+  </figure>
+
+  <h3>Installing one takes two Enters</h3>
+  <ol>
+    <li>Open the mod (<kbd>Enter</kbd>). Its page shows the description, where it comes from, whether it passed Claude Code's checker, and its license.</li>
+    <li>On <b>Install</b>, press <kbd>Enter</kbd> once. Nothing is installed yet: the menu tells you what the mod can do and who made it.</li>
+    <li>Press <kbd>Enter</kbd> again to install. The menu installs it, checks that it doesn't clash with your mods, and turns it on. If it clashes, it stays off and the menu says why; "Install anyway" is then offered.</li>
+    <li>Type <code>/reload-plugins</code> so the new mod starts working.</li>
+  </ol>
+  <figure>
+    <div class="pane" role="img" aria-label="A mod's page after the first Enter on Install">
+      <span class="x">✕</span>
+      <div class="l"><span class="d">← Mods ·</span> ○ <span class="b">code-modernization</span> <span class="d">· ★ 38K · by Anthropic</span></div>
+      <div class="l">Guided modernization for any legacy codebase: start with /modernize, get an assessment…</div>
+      <div class="l d">In Anthropic's plugin directory · passed Claude Code's checker · Apache-2.0</div>
+      <div class="l"><span class="d">⌕: Search all mods…</span> <span class="d">⏎ choose</span></div>
+      <div class="l"><span class="a">❯</span> <span class="w b">Install (press Enter again to confirm)</span></div>
+      <div class="l">  What it can do <span class="d">· changes files, acts in your conversation</span></div>
+      <div class="l">  Copy the link to its code <span class="d">· anthropics/claude-plugins-official</span></div>
+      <div class="l">  ← Back to the list</div>
+      <div class="l">It can change your files, read your files, act in your conversation, type into your prompt</div>
+      <div class="l">box, remember things between sessions, draw in Claude Code. It runs with your permissions,</div>
+      <div class="l">and it was made by Anthropic. Press Enter again to install it.</div>
+      <div class="l d">↑↓ move · Enter choose · type to search · Esc back</div>
+    </div>
+    <figcaption>After the first Enter: what the mod can do, before anything is installed.</figcaption>
+  </figure>
+
+  <div class="warn">
+    <p><b>Be careful with community mods.</b> A mod runs with your permissions: one that "runs programs" or "uses the internet" can do a lot. The catalogue is run by the community, not by Anthropic. Before installing a mod from someone you don't know, use <b>Copy the link to its code</b> on its page and have a look, or ask Claude to read it for you.</p>
+  </div>
+  <p>The catalogue is downloaded at most once a day and kept in <code>~/.claude/mod-orchestrator/catalogue.json</code>. If you're offline, Discover uses the last copy.</p>
+</section>
+
+<section id="mods">
+  <h2><span class="n">5</span>The eight mods</h2>
+  <p>Many mods draw a <b>row above the prompt</b> with buttons. While you're typing, your keys go to the prompt, so a row's one-letter keys just type letters. To use a row: press <kbd>ctrl</kbd>+<kbd>x</kbd>, then <kbd>Tab</kbd> (or click the row). <kbd>Tab</kbd> moves between its buttons, <kbd>Enter</kbd> presses one, <kbd>Esc</kbd> goes back to the prompt. Some mods open a <b>panel</b> next to the conversation; <kbd>Esc</kbd> closes it.</p>
+  <p>Each mod's original documentation is in its folder: <code>mods/&lt;name&gt;/README.md</code>.</p>
+
+  <div class="mod" id="assumption-tracker">
+    <h3>assumption-tracker</h3>
+    <p class="what">Whenever Claude guesses something you didn't say (a file name, a default value, which library to use), it writes the guess down. You review the list and mark each guess right or wrong.</p>
+    <ul>
+      <li>Open the panel with <code>/assumptions</code>, or press <kbd>0</kbd> on an empty prompt once the row above the prompt shows.</li>
+      <li><kbd>y</kbd> marks the newest unreviewed guess right, <kbd>n</kbd> marks it wrong. To correct one, type what it should be in its box and press <kbd>Enter</kbd>: Claude fixes the work that depended on it.</li>
+      <li>A correction becomes a <b>rule for the project</b> (the folder you're working in). Every later session there gets the rule, so Claude doesn't make the same guess again. Each rule has a ✗ Delete button.</li>
+      <li>In the bundle: if your prompt asks Claude to confirm something first, it asks you instead of guessing.</li>
+    </ul>
+  </div>
+
+  <div class="mod" id="plain-talk">
+    <h3>plain-talk</h3>
+    <p class="what">Answers in plain, everyday words that make sense on their own. After each answer, a small model checks it. If the answer would confuse you (unexplained jargon, or it doesn't actually answer you), Claude is asked once to rewrite it.</p>
+    <ul>
+      <li><code>/plain</code> shows the level. <code>/plain beginner</code> explains more, <code>/plain expert</code> explains less, <code>/plain off</code> turns the rules and the check off.</li>
+      <li><code>/plain know api, pull request</code> tells it terms you already know, so they stop being explained. <code>/plain know</code> lists them; <code>/plain forget</code> clears them.</li>
+      <li>The row above the prompt shows the check's result: <code>✓ plain</code>, or <code>✗ 2 problems: …</code> while it's rewriting. At the beginner level it also lists the terms Claude explained under <b>I know this:</b>; press one to stop explaining it.</li>
+      <li>When a turn that took longer than 30 seconds finishes, you get a notice and a sound.</li>
+    </ul>
+  </div>
+
+  <div class="mod" id="clawd-pet">
+    <h3>clawd-pet</h3>
+    <p class="what">Clawd, the Claude Code mascot, lives in pixel art in the right corner above your prompt. A new hat every session. Clawd paces while Claude works, with a speech bubble saying what's happening, cheers when it's done, sweats when something fails, and naps after five quiet minutes.</p>
+    <div class="table"><table>
+      <tr><th>Command</th><th>What it does</th></tr>
+      <tr><td><code>/clawd</code></td><td>What Clawd is wearing, and the command list</td></tr>
+      <tr><td><code>/clawd hats</code></td><td>List the hats</td></tr>
+      <tr><td><code>/clawd hat &lt;name&gt;</code></td><td>Wear that hat, every session</td></tr>
+      <tr><td><code>/clawd hat random</code></td><td>A new random hat now, and each session</td></tr>
+      <tr><td><code>/clawd pet</code> · <code>/clawd dance</code> · <code>/clawd party</code></td><td>Hearts, a dance, a party</td></tr>
+      <tr><td><code>/clawd shades</code></td><td>Sunglasses on or off</td></tr>
+      <tr><td><code>/clawd hide</code> · <code>/clawd show</code></td><td>Hide Clawd, or bring Clawd back</td></tr>
+    </table></div>
+    <p>Clawd is drawn with terminal characters, so it shows in the terminal only, not in the Claude desktop app.</p>
+  </div>
+
+  <div class="mod" id="design-direction">
+    <h3>design-direction</h3>
+    <p class="what">When Claude asks which design direction you want, the options arrive as drawn mockups you pick from, instead of paragraphs of text.</p>
+    <ul>
+      <li>Nothing to type: ask Claude to design something. When it offers directions, a panel opens with the mockups.</li>
+      <li>Pick one, or write your own under "Or describe your own". <kbd>s</kbd> sends your pick. <kbd>o</kbd> opens the same picker in your browser, at full size.</li>
+      <li><b>Mix two:</b> press "Mix two of these" (<kbd>m</kbd>), pick two options, and Claude blends both directions.</li>
+      <li>Every pick is remembered for the project, so later work stays consistent. <code>/design-decisions</code> lists them; <code>/design-decisions clear</code> forgets them.</li>
+      <li>Needs <code>python3</code>. The pictures in the terminal and the browser button use macOS tools.</li>
+    </ul>
+  </div>
+
+  <div class="mod" id="idea-shelf">
+    <h3>idea-shelf</h3>
+    <p class="what">A place to park side ideas without derailing the task at hand, yours and Claude's. Each project folder has its own shelf, kept between sessions.</p>
+    <ul>
+      <li><code>/idea &lt;text&gt;</code> shelves an idea. <code>/idea</code> on its own opens the shelf.</li>
+      <li>In the shelf: type in the <b>+</b> box to add one, <b>Send</b> hands an idea to Claude (it waits until Claude is free), <b>✕</b> deletes it.</li>
+      <li>Claude shelves its own tangents too, marked "Claude", instead of acting on them. Nothing on the shelf is done until you send it.</li>
+      <li>When a turn finishes and a shelved idea fits what was just done, a row says <code>💡 2 shelved ideas fit what you just did</code>, with Send and Dismiss.</li>
+    </ul>
+  </div>
+
+  <div class="mod" id="prompt-enhancer">
+    <h3>prompt-enhancer</h3>
+    <p class="what">Turns a rough draft into a specific prompt, using your project's CLAUDE.md, your installed skills and the conversation so far. You review it before it's sent.</p>
+    <ul>
+      <li>Type a rough draft in the prompt, press <kbd>ctrl</kbd>+<kbd>x</kbd> then <kbd>Tab</kbd> to reach the row above it, and press <kbd>e</kbd> (Enhance). Or type <code>/enhance &lt;your draft&gt;</code>.</li>
+      <li>The rewrite replaces your draft. Edit it if you like, then press <kbd>Enter</kbd> to send it.</li>
+      <li>The row lists up to three notes on what it added: files it referenced, a "done" condition, a skill it pointed to.</li>
+      <li>It learns your taste: it remembers whether you sent its rewrites as they were or edited them, and adapts.</li>
+    </ul>
+  </div>
+
+  <div class="mod" id="session-monitor">
+    <h3>session-monitor</h3>
+    <p class="what">A panel listing every Claude Code session running on your computer, in every project, marked as working, needs you, or done.</p>
+    <ul>
+      <li>Press the <b>Sessions</b> button above the prompt, or type <code>/monitor</code>.</li>
+      <li><b>jump</b> copies a command (<code>cd &lt;folder&gt; &amp;&amp; claude --resume &lt;id&gt;</code>) to paste in another terminal window. Claude Code can't switch windows for a mod, so this is the jump.</li>
+      <li><b>reply</b>, on a session that needs you, sends it a one-line message. That session picks it up on its next turn.</li>
+    </ul>
+  </div>
+
+  <div class="mod" id="session-tracker">
+    <h3>session-tracker</h3>
+    <p class="what">For when several sessions work in the same folder: what each one is working on, what's in progress and what's next, and a warning when two of them edit the same file.</p>
+    <ul>
+      <li>When other sessions run in this folder, a summary shows above the prompt. <code>/tracker</code> opens the full panel.</li>
+      <li><b>File clashes:</b> before Claude edits a file, it checks whether another session in this folder changed that file in the last 30 minutes. If so, you get a notice, and Claude is told to re-read the file and keep the other session's changes.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="together">
+  <h2><span class="n">6</span>How they work together</h2>
+  <p>Installed separately, these mods would compete for the same spots on screen and give Claude overlapping instructions. In the bundle:</p>
+  <ul>
+    <li><b>One set of instructions.</b> The mods' instructions are merged into one section, with rules for where they meet. For example, side ideas go to the idea shelf and guesses go to the assumptions list, and neither is repeated in Claude's final message.</li>
+    <li><b>One status line</b>, shared by plain-talk, idea-shelf and session-tracker.</li>
+    <li><b>One sessions row</b> above the prompt, in place of two.</li>
+    <li><b>A rewrite is a fix, not a new turn.</b> When plain-talk rewrites an answer, Clawd doesn't cheer twice and session-tracker doesn't log a second summary.</li>
+    <li><b>No collisions.</b> Each mod keeps its own saved data, notices wait their turn, and no command or key is used twice.</li>
+  </ul>
+  <figure>
+    <div class="pane" role="img" aria-label="The shared status line and sessions row">
+      <div class="l">[Sessions] <span class="w">? 1 needs you</span>  <span class="g">● 2 working</span>  ✓ 3 done <span class="d">· 2 in this folder ·</span> <span class="w">⚠ 1 file clash</span></div>
+      <div class="sep"></div>
+      <div class="l"><span class="a">❯</span> </div>
+      <div class="sep"></div>
+      <div class="l d">● needs you · <span class="g">✓ plain</span>  │  💡 2 shelved  │  👥 1 other session</div>
+    </div>
+    <figcaption>The shared sessions row above the prompt, and the shared status line below it.</figcaption>
+  </figure>
+</section>
+
+<section id="settings">
+  <h2><span class="n">7</span>Settings</h2>
+  <p>Change settings on a mod's page in <code>/mods</code>, or type them: <code>/mods config &lt;mod&gt; &lt;setting&gt;=&lt;value&gt;</code>. On/off settings take <code>on</code> or <code>off</code>.</p>
+  <div class="cmd"><pre>/mods config plain-talk level=expert
+/mods config clawd-pet hat=wizard shades=on
+/mods config session-tracker summaries=off</pre></div>
+  <div class="table"><table>
+    <tr><th>Mod</th><th>Setting</th><th>Starts as</th><th>What it does</th></tr>
+    <tr><td>plain-talk</td><td><code>level</code></td><td>beginner</td><td><code>beginner</code> explains every technical term; <code>expert</code> allows normal technical terms; <code>off</code> drops the rules and the answer check</td></tr>
+    <tr><td>plain-talk</td><td><code>alertAfterSeconds</code></td><td>30</td><td>A notice when a turn that took longer than this finishes</td></tr>
+    <tr><td>plain-talk</td><td><code>sound</code></td><td>on</td><td>Play a sound with that notice</td></tr>
+    <tr><td>clawd-pet</td><td><code>hat</code></td><td>random</td><td>A hat to always wear (<code>/clawd hats</code> lists them), or <code>random</code></td></tr>
+    <tr><td>clawd-pet</td><td><code>shades</code></td><td>off</td><td>Clawd wears sunglasses</td></tr>
+    <tr><td>clawd-pet</td><td><code>hidden</code></td><td>off</td><td>Hide Clawd</td></tr>
+    <tr><td>idea-shelf</td><td><code>nudges</code></td><td>on</td><td>Show "a shelved idea fits what you just did"</td></tr>
+    <tr><td>prompt-enhancer</td><td><code>historySize</code></td><td>10</td><td>How many of your sent rewrites it remembers per project</td></tr>
+    <tr><td>session-monitor</td><td><code>refreshSeconds</code></td><td>2</td><td>How often the session list refreshes (from the next session)</td></tr>
+    <tr><td>session-tracker</td><td><code>openPaneOnStart</code></td><td>on</td><td>Open its panel at start when other sessions work in this folder</td></tr>
+    <tr><td>session-tracker</td><td><code>summaries</code></td><td>on</td><td>After each turn, a small model writes the session's title, done, doing and next</td></tr>
+  </table></div>
+  <p>assumption-tracker and design-direction have no settings. Everything is stored in one plain file you can also edit by hand: <code>~/.claude/mod-orchestrator/mods.json</code>. Hand edits apply from your next prompt.</p>
+</section>
+
+<section id="commands">
+  <h2><span class="n">8</span>Typed commands</h2>
+  <p>Everything in the menu can also be typed. <code>/mods help</code> lists these.</p>
+  <div class="table"><table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>/mods</code></td><td>Opens the menu</td></tr>
+    <tr><td><code>/mods list</code></td><td>Every mod, bundled and installed, with its version and on/off status</td></tr>
+    <tr><td><code>/mods discover [words]</code></td><td>Mods you could add, from the catalogue, plus removed ones and mod folders on your computer</td></tr>
+    <tr><td><code>/mods info &lt;mod&gt;</code></td><td>What a mod adds, its settings, and what bundling changed</td></tr>
+    <tr><td><code>/mods install &lt;owner&gt;/&lt;repo&gt;:&lt;path&gt;</code></td><td>Installs a mod from the catalogue by the id <code>/mods discover</code> shows; checked before it's turned on</td></tr>
+    <tr><td><code>/mods install &lt;plugin&gt;@&lt;marketplace&gt;</code></td><td>Installs with Claude Code's installer; checked before it's turned on</td></tr>
+    <tr><td><code>/mods install &lt;owner&gt;/&lt;repo&gt;</code></td><td>Adds a marketplace from GitHub or a folder, then installs from it</td></tr>
+    <tr><td><code>/mods install &lt;name&gt;</code></td><td>Puts back a bundled mod you removed, or installs the catalogue's mod of that name (when several share it, they're listed with their ids)</td></tr>
+    <tr><td><code>/mods remove &lt;mod&gt;</code></td><td>Takes a mod out. A bundled one is moved aside, not deleted</td></tr>
+    <tr><td><code>/mods enable &lt;mod&gt; [--force]</code></td><td>Turns a mod on after a conflict check (<code>--force</code> skips a refusal)</td></tr>
+    <tr><td><code>/mods disable &lt;mod&gt;</code></td><td>Turns a mod off without uninstalling it</td></tr>
+    <tr><td><code>/mods config [&lt;mod&gt; [key=value …]]</code></td><td>Shows or changes settings</td></tr>
+    <tr><td><code>/mods check [&lt;mod&gt;]</code></td><td>Looks for clashes: the same command, key or panel used twice, a mod installed twice, or instructions that contradict each other or your CLAUDE.md</td></tr>
+    <tr><td><code>/mods help</code></td><td>Every form (<code>-h</code> and <code>--help</code> work too)</td></tr>
+  </table></div>
+  <p><code>info</code>, <code>remove</code>, <code>enable</code>, <code>disable</code> and <code>check</code> take several mods at once, for example <code>/mods disable clawd-pet idea-shelf</code>.</p>
+</section>
+
+<section id="privacy">
+  <h2><span class="n">9</span>Privacy and cost</h2>
+  <h3>What goes over the internet</h3>
+  <p>Only the Discover tab's catalogue, downloaded from GitHub at most once a day. Nothing about you or your work is sent. Installing a mod also downloads it, through Claude Code's own installer.</p>
+  <h3>Extra use of Claude</h3>
+  <p>Some mods make small extra model calls, which count toward your Claude usage:</p>
+  <ul>
+    <li><b>plain-talk</b> checks each answer (<code>/plain off</code> stops it).</li>
+    <li><b>session-tracker</b> writes a short summary after each turn (<code>/mods config session-tracker summaries=off</code> stops it).</li>
+    <li><b>prompt-enhancer</b>, only when you ask for a rewrite.</li>
+    <li><b>/mods check</b>, and turning a bundled mod on, which read the mods' instructions for contradictions.</li>
+  </ul>
+  <h3>Programs it runs on your computer</h3>
+  <p><code>claude plugin …</code> for installs and on/off; <code>ps</code> and <code>sh</code> to list your sessions (session-monitor); <code>python3</code>, <code>open</code>, <code>qlmanage</code> and <code>sips</code> for design-direction's pictures and browser picker.</p>
+  <h3>What it saves</h3>
+  <div class="table"><table>
+    <tr><th>Where</th><th>What</th></tr>
+    <tr><td><code>~/.claude/mod-orchestrator/</code></td><td>On/off states and settings (<code>mods.json</code>), and the catalogue copy</td></tr>
+    <tr><td><code>~/.claude/plugins/store/mod-orchestrator_*.json</code></td><td>Project rules, shelved ideas, design decisions, terms you know, prompt history</td></tr>
+    <tr><td><code>~/.claude/session-tracker/</code></td><td>What each session in a folder is working on</td></tr>
+  </table></div>
+  <p>Everything stays on your computer.</p>
+</section>
+
+<section id="help">
+  <h2><span class="n">10</span>If something's wrong</h2>
+  <dl class="faq">
+    <dt>I type /mods and nothing happens, or it says the command is unknown.</dt>
+    <dd>Type <code>/reload-plugins</code>, or start a new session. In a terminal, <code>claude plugin list</code> should show <code>mod-orchestrator@mod-orchestrator</code> as enabled; if it doesn't, repeat <a href="#install">step 2</a>.</dd>
+
+    <dt>The arrow keys bring back my old prompts instead of moving the ❯ pointer.</dt>
+    <dd>Press <kbd>ctrl</kbd>+<kbd>x</kbd>, then <kbd>Tab</kbd>. The keyboard moves back to the menu.</dd>
+
+    <dt>I installed a mod but it doesn't do anything.</dt>
+    <dd>Type <code>/reload-plugins</code>. If it still doesn't, open <code>/mods</code>: on the Installed tab, a ○ means it's off. Open it and choose <b>Turn on</b>, then <code>/reload-plugins</code> again.</dd>
+
+    <dt>Installing says the mod clashes with my mods.</dt>
+    <dd>The menu lists what clashes, for example two mods using the same command. The mod is installed but left off. You can turn off the other mod, or choose <b>Install anyway</b> / <b>Turn on anyway</b> if you're fine with it.</dd>
+
+    <dt>Discover says it could not reach the catalogue.</dt>
+    <dd>Check your internet connection. If an older copy exists, Discover keeps showing it and tries again later.</dd>
+
+    <dt>I don't see Clawd.</dt>
+    <dd>Clawd shows in the terminal, not the desktop app. Try <code>/clawd show</code>, and check clawd-pet is on in <code>/mods</code>.</dd>
+
+    <dt>My Claude usage goes up faster.</dt>
+    <dd>See <a href="#privacy">Extra use of Claude</a>: <code>/plain off</code> and <code>summaries=off</code> stop the two that run on every turn. Or turn off mods you don't use.</dd>
+
+    <dt>My company manages Claude Code on this computer.</dt>
+    <dd>Organization-managed setups don't send plugins some events, so the merged instructions, plain-talk's handling of other plugins' style reminders, and some of assumption-tracker's verdicts may not work.</dd>
+
+    <dt>Something else is broken.</dt>
+    <dd>Run <code>/mods check</code> first. Then start Claude Code with <code>claude --debug</code>: when a mod fails, a dim line in the conversation names the mod and the reason.</dd>
+  </dl>
+</section>
+
+<section id="update">
+  <h2><span class="n">11</span>Update and uninstall</h2>
+  <h3>Update</h3>
+  <p>Replace the <code>mod-orchestrator</code> folder with the new one, in the same place, then type <code>/reload-plugins</code>. Your settings and saved data stay, since they live outside the folder.</p>
+  <h3>Uninstall</h3>
+  <div class="cmd"><pre>claude plugin uninstall mod-orchestrator@mod-orchestrator
+claude plugin marketplace remove mod-orchestrator</pre></div>
+  <p>Then delete the folder. To also delete what it saved, remove the three places listed under <a href="#privacy">What it saves</a>. Mods you installed from Discover are separate plugins: remove them first with <code>/mods remove &lt;mod&gt;</code> or <code>/plugin</code>.</p>
+</section>
+
+<section id="dev">
+  <h2><span class="n">12</span>For developers</h2>
+  <div class="table"><table>
+    <tr><th>Folder</th><th>What's in it</th></tr>
+    <tr><td><code>mods/&lt;name&gt;/</code></td><td>Each original mod: its code, docs, tests, and <code>mod.ts</code> (its settings and what bundling changed)</td></tr>
+    <tr><td><code>core/</code></td><td>The orchestrator: the on/off gate, hook chains, merged instructions, shared helpers</td></tr>
+    <tr><td><code>manager/</code></td><td><code>/mods</code>: the typed commands, the checks, the catalogue, and the menu (<code>panel.tsx</code>)</td></tr>
+    <tr><td><code>hooks/</code></td><td>The entry point and the generated list of mods and hooks</td></tr>
+    <tr><td><code>docs/BUNDLING.md</code></td><td>How a mod joins the bundle</td></tr>
+    <tr><td><code>tests/</code></td><td>Self-tests</td></tr>
+  </table></div>
+  <p>Check and test your changes:</p>
+  <div class="cmd"><pre>claude plugin validate ~/mod-orchestrator
+claude plugin test ~/mod-orchestrator</pre></div>
+  <p>To add a mod of your own to the bundle: <code>/mods install &lt;folder&gt; --bundle</code> copies it in, and Claude adapts it following <code>docs/BUNDLING.md</code>.</p>
+</section>
+
+<footer>
+  <p>Mod Orchestrator 0.1.0, under the MIT license (the LICENSE file): use, change and share it freely, keeping that file with it. The eight mods come from the claude-mods collection; each one's original README is kept in its folder. Discover's list comes from <a href="https://github.com/karanb192/awesome-claude-code-mods">awesome-claude-code-mods</a> (public domain, CC0), which is run by the community, not by Anthropic.</p>
+</footer>
+</main>
+</div>
+
+<script>
+(function () {
+  // Copy buttons on every command block.
+  document.querySelectorAll('.cmd').forEach(function (block) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function () {
+      var text = block.querySelector('pre').innerText;
+      var done = function () { button.textContent = 'Copied'; setTimeout(function () { button.textContent = 'Copy'; }, 1400); };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+      } else { fallback(text); done(); }
+    });
+    block.appendChild(button);
+  });
+  function fallback(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(area);
+  }
+
+  // On a narrow screen the contents start folded, so the guide itself comes first.
+  if (window.matchMedia('(max-width: 959px)').matches) document.querySelector('nav.toc details').open = false;
+
+  // Light or dark, remembered in this browser.
+  var root = document.documentElement;
+  var toggle = document.getElementById('theme');
+  var dark = function () { return root.dataset.theme ? root.dataset.theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches; };
+  var label = function () { toggle.textContent = dark() ? 'Light mode' : 'Dark mode'; };
+  try { var saved = localStorage.getItem('mod-orchestrator-guide-theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+  label();
+  toggle.addEventListener('click', function () {
+    root.dataset.theme = dark() ? 'light' : 'dark';
+    try { localStorage.setItem('mod-orchestrator-guide-theme', root.dataset.theme); } catch (e) {}
+    label();
+  });
+
+  // Mark the section being read in the contents.
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) { a.classList.remove('here'); });
+        var link = byId[entry.target.id];
+        if (link) link.classList.add('here');
+      });
+    }, { rootMargin: '0px 0px -70% 0px' });
+    Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) seen.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>

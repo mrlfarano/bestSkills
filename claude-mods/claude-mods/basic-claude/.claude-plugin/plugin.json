@@ -1,0 +1,5 @@
+{
+  "name": "plain-talk",
+  "version": "0.3.0",  "description": "Plain, complete, self-contained answers from Claude, with a session status line and an alert when a session needs you.",
+  "types": "./types/index.d.ts"
+}
